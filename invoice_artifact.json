@@ -1,0 +1,45 @@
+{
+    "supplier": {
+        "name": "Future Graphics",
+        "supplier_email": "",
+        "gstin": "",
+        "address": "2132 Duncan Street, San Francisco, CA 94131",
+        "phone": "7806974626"
+    },
+    "invoice": {
+        "invoice_number": "1001",
+        "invoice_date": "01/06/2025",
+        "place_of_supply": "",
+        "payment_terms": ""
+    },
+    "items": [
+        {
+            "name": "Design of new logo",
+            "hsn": "",
+            "qty": "10",
+            "uom": "",
+            "rate": "150.00",
+            "amount": "19000000"
+        }
+    ],
+    "tax": {
+        "cgst": "",
+        "sgst": "",
+        "igst": ""
+    },
+    "totals": {
+        "sub_total": "1500.00",
+        "tax_total": "150.00",
+        "grand_total": "19000000"
+    },
+    "_metadata": {
+        "confidence_scores": {
+            "supplier_name": 0.99,
+            "gstin": 0.95,
+            "phone": 1.0,
+            "invoice_date": 0.99,
+            "items": 0.98,
+            "totals": 0.96
+        }
+    }
+}

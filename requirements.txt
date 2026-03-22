@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+python-multipart
+opencv-python
+pytesseract
+groq
+pandas
+numpy
+pymupdf
+python-dotenv
+jinja2
+trycourier
+twilio

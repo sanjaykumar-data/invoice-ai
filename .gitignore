@@ -1,0 +1,35 @@
+# Environment variables (SENSITIVE - contains API keys & credentials)
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Uploads (user data, not for repo)
+uploads/
+backend/uploads/
+
+# IDE
+.vscode/
+.idea/
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Test outputs
+test_api_log.txt
+out.json
+n8n_mail_output.json
+dummy_invoice.png
+
+# Flutter build artifacts
+frontend_flutter/.dart_tool/
+frontend_flutter/build/
+frontend_flutter/.flutter-plugins
+frontend_flutter/.flutter-plugins-dependencies
