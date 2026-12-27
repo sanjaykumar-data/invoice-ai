@@ -1,0 +1,76 @@
+{
+  "trainingExamples": 505,
+  "testInvoices": 120,
+  "distinctHeldOutLabelForms": 16,
+  "correctFields": 1920,
+  "totalFields": 1920,
+  "fieldAccuracy": 1,
+  "exactInvoiceAccuracy": 1,
+  "perField": {
+    "supplier": {
+      "correct": 120,
+      "total": 120
+    },
+    "email": {
+      "correct": 120,
+      "total": 120
+    },
+    "gstin": {
+      "correct": 120,
+      "total": 120
+    },
+    "number": {
+      "correct": 120,
+      "total": 120
+    },
+    "date": {
+      "correct": 120,
+      "total": 120
+    },
+    "due": {
+      "correct": 120,
+      "total": 120
+    },
+    "subtotal": {
+      "correct": 120,
+      "total": 120
+    },
+    "cgst": {
+      "correct": 120,
+      "total": 120
+    },
+    "sgst": {
+      "correct": 120,
+      "total": 120
+    },
+    "igst": {
+      "correct": 120,
+      "total": 120
+    },
+    "tax": {
+      "correct": 120,
+      "total": 120
+    },
+    "total": {
+      "correct": 120,
+      "total": 120
+    },
+    "place": {
+      "correct": 120,
+      "total": 120
+    },
+    "terms": {
+      "correct": 120,
+      "total": 120
+    },
+    "phone": {
+      "correct": 120,
+      "total": 120
+    },
+    "address": {
+      "correct": 120,
+      "total": 120
+    }
+  },
+  "limitations": "Synthetic clean text only; repeated held-out label forms, not representative real invoice OCR, no production accuracy claim."
+}

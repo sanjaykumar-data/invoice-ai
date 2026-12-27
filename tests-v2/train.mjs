@@ -1,0 +1,28 @@
+import fs from 'node:fs';
+import {features,extract,fields} from '../web-v2/engine.mjs';
+const aliases={
+ supplier:['supplier','supplier name','vendor','vendor name','seller','seller name','from company','billed by'],
+ email:['email','supplier email','vendor email','email address','seller email'],
+ gstin:['gstin','supplier gstin','gst number','gst registration number','vendor gstin'],
+ number:['invoice number','invoice no','invoice ref','invoice id','bill number','bill no','document number'],
+ date:['invoice date','billing date','bill date','issue date','date issued','date of invoice'],
+ due:['due date','payment due date','pay by','due on','payment deadline'],
+ subtotal:['subtotal','sub total','net amount','taxable value','taxable amount','net total'],
+ cgst:['cgst','central gst','central tax','cgst amount','central goods tax'],
+ sgst:['sgst','state gst','state tax','sgst amount','state goods tax'],
+ igst:['igst','integrated gst','integrated tax','igst amount','integrated goods tax'],
+ tax:['tax total','total tax','total gst','gst total','tax amount','combined tax'],
+ total:['grand total','invoice total','total payable','amount due','balance due','total amount','final total'],
+ place:['place of supply','supply location','supply state','destination state','place supply'],
+ terms:['payment terms','credit terms','terms of payment','payment conditions','terms'],
+ phone:['phone','telephone','supplier phone','contact number','vendor telephone'],
+ address:['address','supplier address','vendor address','registered address','seller address'],
+ other:['description','quantity','rate','discount','purchase order','customer','buyer','ship to','bank account','currency','reference']
+};
+const model={classes:{},n:0,vocab:0},vocab=new Set();
+for(const [key,labels] of Object.entries(aliases)){let c={n:0,total:0,words:{}};model.classes[key]=c;for(const label of labels){for(const variant of [label,label+' #',label.replaceAll(' ','-'),label.toUpperCase(),label+' (INR)']){c.n++;model.n++;for(const t of features(variant)){c.words[t]=(c.words[t]||0)+1;c.total++;vocab.add(t)}}}}model.vocab=vocab.size;
+fs.writeFileSync(new URL('../web-v2/model.json',import.meta.url),JSON.stringify(model));
+const holdout={supplier:'supplier company',email:'vendor email address',gstin:'seller gstin',number:'invoice reference',date:'invoice issued date',due:'invoice due date',subtotal:'net subtotal',cgst:'central gst amount',sgst:'state gst amount',igst:'integrated gst amount',tax:'total tax amount',total:'grand total amount',place:'state of supply',terms:'invoice payment terms',phone:'supplier telephone',address:'supplier registered address'};
+let match=0,all=0,exact=0,per={};
+for(let i=0;i<120;i++){const sub=500+i*17,tax=+(sub*.18).toFixed(2),half=+(tax/2).toFixed(2);const expected={supplier:'Fictional Supplier '+i,email:'test'+i+'@example.test',gstin:'33ABCDE1234F1Z5',number:'SYN-'+i,date:'2026-11-01',due:'2026-12-01',subtotal:String(sub),cgst:String(half),sgst:String(+(tax-half).toFixed(2)),igst:'0',tax:String(tax),total:String(+(sub+tax).toFixed(2)),place:'Tamil Nadu',terms:'Net 30',phone:'0000000000',address:'Fictional Road '+i};const input=Object.keys(expected).reverse().map(k=>holdout[k]+': '+expected[k]).join('\n');const actual=extract(input,model);let ok=true;for(const k of Object.keys(expected)){all++;per[k]??={correct:0,total:0};per[k].total++;if(actual[k]===expected[k]){match++;per[k].correct++}else ok=false}if(ok)exact++}
+const report={trainingExamples:model.n,testInvoices:120,distinctHeldOutLabelForms:Object.keys(holdout).length,correctFields:match,totalFields:all,fieldAccuracy:match/all,exactInvoiceAccuracy:exact/120,perField:per,limitations:'Synthetic clean text only; repeated held-out label forms, not representative real invoice OCR, no production accuracy claim.'};fs.writeFileSync(new URL('../web-v2/benchmark.json',import.meta.url),JSON.stringify(report,null,2));console.log(report)

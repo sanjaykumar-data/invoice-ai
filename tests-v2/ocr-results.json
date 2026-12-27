@@ -1,0 +1,9 @@
+{
+  "images": 12,
+  "correctFields": 72,
+  "totalFields": 72,
+  "fieldAccuracy": 1,
+  "exactInvoices": 12,
+  "limitations": "Tesseract desktop OCR on synthetic printed images with small rotations; not browser OCR or independent real invoice data.",
+  "errors": []
+}

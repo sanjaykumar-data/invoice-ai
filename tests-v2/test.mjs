@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {extract,audit,gst,csv,blank,stats} from '../web-v2/engine.mjs';
+const model=JSON.parse(fs.readFileSync(new URL('../web-v2/model.json',import.meta.url)));
+const inv=extract('Supplier: Fictional Co\nInvoice no: A-2\nInvoice date: 2026-11-02\nGrand total: 1180\nSubtotal: 1000\nTotal tax: 180\nCGST: 90\nSGST: 90\nPens | 10 | 100 | 1000 | 9608',model);
+assert.equal(inv.number,'A-2');assert.equal(inv.total,'1180');assert.equal(inv.items.length,1);assert.equal(audit(inv).length,0);
+assert.equal(gst(1000,18,false).total,'1180');assert.equal(gst(1000,18,true).igst,'180');assert.throws(()=>gst(100,-1,false));
+assert.ok(audit({...inv,total:'1100'}).length);assert.ok(audit({...inv,id:'a'},[{...inv,id:'b'}]).some(x=>x.includes('duplicate')));
+assert.equal(extract('unstructured garbage',model).total,'');assert.ok(csv([{...blank(),supplier:'=SUM(2)'}]).includes("'=SUM"));
+assert.equal(stats([{...inv,status:'Paid'}]).paid,1180);console.log('12 extraction, GST, audit, export and analytics assertions passed');
