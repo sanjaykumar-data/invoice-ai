@@ -1,0 +1,266 @@
+[
+  {
+    "text": "Supplier Name: River Paper Co\nInvoice ID: PR-7531\nBill date: 14-07-2026\nSub total: 4500\nTax Total: 810\nAmount Due: 5310\n",
+    "expected": {
+      "supplier": "River Paper Co",
+      "number": "PR-7531",
+      "date": "14-07-2026",
+      "subtotal": "4500",
+      "tax": "810",
+      "total": "5310"
+    }
+  },
+  {
+    "text": "Trading name: River Paper Co\nTax invoice no.: PR-7532\nDate issued: 14-07-2026\nValue before GST: 4550\n\nTax amount: 819\n\nGross value: 5369\n",
+    "expected": {
+      "supplier": "River Paper Co",
+      "number": "PR-7532",
+      "date": "14-07-2026",
+      "subtotal": "4550",
+      "tax": "819",
+      "total": "5369"
+    }
+  },
+  {
+    "text": "Vendor name: River Paper Co\nBill number: PR-7533\n\nInvoice date: 14-07-2026\nTaxable value: 4600\n\nTotal tax: 828\n\nNet payable: 5428\n",
+    "expected": {
+      "supplier": "River Paper Co",
+      "number": "PR-7533",
+      "date": "14-07-2026",
+      "subtotal": "4600",
+      "tax": "828",
+      "total": "5428"
+    }
+  },
+  {
+    "text": "Merchant name: River Paper Co\nDocument ID: PR-7534\n\nIssued on: 14-07-2026\n\nAmount before tax: 4650\n\nGST amount: 837\n\nTotal payable: 5487\n",
+    "expected": {
+      "supplier": "River Paper Co",
+      "number": "PR-7534",
+      "date": "14-07-2026",
+      "subtotal": "4650",
+      "tax": "837",
+      "total": "5487"
+    }
+  },
+  {
+    "text": "Supplier Name River Paper Co\nInvoice ID PR-7535\n\nBill date 14-07-2026\n\nSub total 4700\n\nTax Total 846\n\nAmount Due 5546\n",
+    "expected": {
+      "supplier": "River Paper Co",
+      "number": "PR-7535",
+      "date": "14-07-2026",
+      "subtotal": "4700",
+      "tax": "846",
+      "total": "5546"
+    }
+  },
+  {
+    "text": "Trading name River Paper Co\nTax invoice no. PR-7536\n\nDate issued 14-07-2026\nValue before GST 4750\n\nTax amount 855\n\nGross value 5605\n",
+    "expected": {
+      "supplier": "River Paper Co",
+      "number": "PR-7536",
+      "date": "14-07-2026",
+      "subtotal": "4750",
+      "tax": "855",
+      "total": "5605"
+    }
+  },
+  {
+    "text": "Vendor name River Paper Co\nBill number PR-7537\n\nInvoice date 14-07-2026\nTaxable value 4800\n\nTotal tax 864\n\nNet payable 5664\n",
+    "expected": {
+      "supplier": "River Paper Co",
+      "number": "PR-7537",
+      "date": "14-07-2026",
+      "subtotal": "4800",
+      "tax": "864",
+      "total": "5664"
+    }
+  },
+  {
+    "text": "Merchant name_ River Paper Co\nDocument ID PR-7538\n\nIssued on 14-07-2026\n\nAmount before tax 4850\n\nGST amount 873\n\nTotal payable 5723\n",
+    "expected": {
+      "supplier": "River Paper Co",
+      "number": "PR-7538",
+      "date": "14-07-2026",
+      "subtotal": "4850",
+      "tax": "873",
+      "total": "5723"
+    }
+  },
+  {
+    "text": "Supplier Name - River Paper Co\nInvoice ID - PR-7539\n\nBill date - 14-07-2026\n\nSub total - 4900\n\nTax Total - 882\n\nAmount Due - 5782\n",
+    "expected": {
+      "supplier": "River Paper Co",
+      "number": "PR-7539",
+      "date": "14-07-2026",
+      "subtotal": "4900",
+      "tax": "882",
+      "total": "5782"
+    }
+  },
+  {
+    "text": "Trading name - River Paper Co\nTax invoice no. - PR-7540\nDate issued - 14-07-2026\nValue before GST - 4950\n\nTax amount - 891\n\nGross value - 5841\n",
+    "expected": {
+      "supplier": "River Paper Co",
+      "number": "PR-7540",
+      "date": "14-07-2026",
+      "subtotal": "4950",
+      "tax": "891",
+      "total": "5841"
+    }
+  },
+  {
+    "text": "Vendor name - River Paper Co\nBill number - PR-7541\n\nInvoice date - 14-07-2026\nTaxable value - 5000\n\nTotal tax - 900\n\nNet payable - 5900\n",
+    "expected": {
+      "supplier": "River Paper Co",
+      "number": "PR-7541",
+      "date": "14-07-2026",
+      "subtotal": "5000",
+      "tax": "900",
+      "total": "5900"
+    }
+  },
+  {
+    "text": "Merchant name - River Paper Co\nDocument ID - PR-7542\n\nIssued on - 14-07-2026\n\nAmount before tax - 5050\n\nGST amount - 909\n\nTota] payable - 5959\n",
+    "expected": {
+      "supplier": "River Paper Co",
+      "number": "PR-7542",
+      "date": "14-07-2026",
+      "subtotal": "5050",
+      "tax": "909",
+      "total": "5959"
+    }
+  },
+  {
+    "text": "Supplier Name: River Paper Co\nInvoice ID: PR-7543\n\nBill date: 14-07-2026\n\nSub total: 5100\n\nTax Total: 918\n\nAmount Due: 6018\n",
+    "expected": {
+      "supplier": "River Paper Co",
+      "number": "PR-7543",
+      "date": "14-07-2026",
+      "subtotal": "5100",
+      "tax": "918",
+      "total": "6018"
+    }
+  },
+  {
+    "text": "Trading name: River Paper Co\nTax invoice no.: PR-7544\nDate issued: 14-07-2026\nValue before GST: 5150\n\nTax amount: 927\n\nGross value: 6077\n",
+    "expected": {
+      "supplier": "River Paper Co",
+      "number": "PR-7544",
+      "date": "14-07-2026",
+      "subtotal": "5150",
+      "tax": "927",
+      "total": "6077"
+    }
+  },
+  {
+    "text": "Vendor name: River Paper Co\nBill number: PR-7545\n\nInvoice date: 14-07-2026\nTaxable value: 5200\n\nTotal tax: 936\n\nNet payable: 6136\n",
+    "expected": {
+      "supplier": "River Paper Co",
+      "number": "PR-7545",
+      "date": "14-07-2026",
+      "subtotal": "5200",
+      "tax": "936",
+      "total": "6136"
+    }
+  },
+  {
+    "text": "Merchant name: River Paper Co\nDocument ID: PR-7546\nIssued on: 14-07-2026\nAmount before tax: 5250\nGST amount: 945\nTotal payable: 6195\n",
+    "expected": {
+      "supplier": "River Paper Co",
+      "number": "PR-7546",
+      "date": "14-07-2026",
+      "subtotal": "5250",
+      "tax": "945",
+      "total": "6195"
+    }
+  },
+  {
+    "text": "Supplier Name River Paper Co\nInvoice ID PR-7547\n\nBilldate 14-07-2026\n\nSub total 5300\n\nTax Total 954\n\nAmount Due 6254\n",
+    "expected": {
+      "supplier": "River Paper Co",
+      "number": "PR-7547",
+      "date": "14-07-2026",
+      "subtotal": "5300",
+      "tax": "954",
+      "total": "6254"
+    }
+  },
+  {
+    "text": "Trading name River Paper Co\nTax invoice no. PR-7548\nDate issued 14-07-2026\nValue before GST 5350\n\nTax amount 963\n\nGross value 6313\n",
+    "expected": {
+      "supplier": "River Paper Co",
+      "number": "PR-7548",
+      "date": "14-07-2026",
+      "subtotal": "5350",
+      "tax": "963",
+      "total": "6313"
+    }
+  },
+  {
+    "text": "Vendor name River Paper Co\nBill number PR-7549\n\nInvoice date 14-07-2026\nTaxable value 5400\n\nTotal tax 972\n\nNet payable 6372\n",
+    "expected": {
+      "supplier": "River Paper Co",
+      "number": "PR-7549",
+      "date": "14-07-2026",
+      "subtotal": "5400",
+      "tax": "972",
+      "total": "6372"
+    }
+  },
+  {
+    "text": "Merchant name River Paper Co\nDocument ID PR-7550\n\nIssued on 14-07-2026\nAmount before tax 5450\n\nGST amount 981\n\nTotal payable 6431\n",
+    "expected": {
+      "supplier": "River Paper Co",
+      "number": "PR-7550",
+      "date": "14-07-2026",
+      "subtotal": "5450",
+      "tax": "981",
+      "total": "6431"
+    }
+  },
+  {
+    "text": "Supplier Name - River Paper Co\nInvoice ID - PR-7551\nBill date - 14-07-2026\nSub total - 5500\nTax Total - 990\nAmount Due - 6490\n",
+    "expected": {
+      "supplier": "River Paper Co",
+      "number": "PR-7551",
+      "date": "14-07-2026",
+      "subtotal": "5500",
+      "tax": "990",
+      "total": "6490"
+    }
+  },
+  {
+    "text": "Trading name - River Paper Co\nTax invoice no. - PR-7552\nDate issued - 14-07-2026\nValue before GST - 5550\n\nTax amount - 999\n\nGross value - 6549\n",
+    "expected": {
+      "supplier": "River Paper Co",
+      "number": "PR-7552",
+      "date": "14-07-2026",
+      "subtotal": "5550",
+      "tax": "999",
+      "total": "6549"
+    }
+  },
+  {
+    "text": "Vendor name - River Paper Co\nBill number - PR-7553\n\nInvoice date - 14-07-2026\nTaxable value - 5600\n\nTotal tax - 1008\n\nNet payable - 6608\n",
+    "expected": {
+      "supplier": "River Paper Co",
+      "number": "PR-7553",
+      "date": "14-07-2026",
+      "subtotal": "5600",
+      "tax": "1008",
+      "total": "6608"
+    }
+  },
+  {
+    "text": "Merchant name - River Paper Co\nDocument ID - PR-7554\n\nIssued on - 14-07-2026\n\nAmount before tax - 5650\n\nGST amount - 1017\n\nTotal payable - 6667\n",
+    "expected": {
+      "supplier": "River Paper Co",
+      "number": "PR-7554",
+      "date": "14-07-2026",
+      "subtotal": "5650",
+      "tax": "1017",
+      "total": "6667"
+    }
+  }
+]

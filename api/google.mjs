@@ -39,7 +39,9 @@ export default async function handler(req,res){
  try{
   const sql=neon(process.env.INVOICE_GOOGLE_DB);
   let query;
-  if(action==='list'){
+  if(action==='history'){
+   query=sql`SELECT revision,saved_at,details FROM public.invoice_versions WHERE owner_id=${user.id} AND invoice_id=${id} ORDER BY revision DESC LIMIT 10`;
+  }else if(action==='list'){
    query=sql`SELECT id,revision,updated_at,details FROM public.invoices WHERE owner_id=${user.id} AND id > ${cursor||'00000000-0000-0000-0000-000000000000'}::uuid ORDER BY id LIMIT 15`;
   }else{
    if(!id||typeof id!=='string')return reject(400);
@@ -50,7 +52,7 @@ export default async function handler(req,res){
    else return reject(400);
   }
   const [,rows]=await sql.transaction([sql`SELECT set_config('invoice.google_sub',${claims.sub},true)`,query]);
-  if(action==='list')return res.json(rows);
+  if(action==='list'||action==='history')return res.json(rows);
   if(!rows.length)return reject(409);
   return res.json(rows[0]);
  }catch{return reject(503)}

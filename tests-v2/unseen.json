@@ -1,0 +1,134 @@
+[
+  {
+    "text": "Supplier: Oak Stationery\nInvoice No.: PR-2041\nDate: 2026-12-04\n\nNet Amount: 4500\n\nTotal GST: 810\n\nInvoice Total: 5310\n",
+    "expected": {
+      "supplier": "Oak Stationery",
+      "number": "PR-2041",
+      "date": "2026-12-04",
+      "subtotal": "4500",
+      "tax": "810",
+      "total": "5310"
+    }
+  },
+  {
+    "text": "Seller name: Oak Stationery\nInvoice serial number: PR-2042\nDate of billing: 2026-12-04\nTaxable base: 4550\n\nGST levied: 819\n\nTotal incl. taxes: 5369\n",
+    "expected": {
+      "supplier": "Oak Stationery",
+      "number": "PR-2042",
+      "date": "2026-12-04",
+      "subtotal": "4550",
+      "tax": "819",
+      "total": "5369"
+    }
+  },
+  {
+    "text": "Vendor: Oak Stationery\nInvoice ID: PR-2043\nIssue date: 2026-12-04\nTaxable Amount: 4600\nTax amount: 828\n\nGross payable: 5428\n",
+    "expected": {
+      "supplier": "Oak Stationery",
+      "number": "PR-2043",
+      "date": "2026-12-04",
+      "subtotal": "4600",
+      "tax": "828",
+      "total": "5428"
+    }
+  },
+  {
+    "text": "From: Oak Stationery\nBill No.: PR-2044\n\nBill Date: 2026-12-04\nNet Value: 4650\n\nTax Total: 837\n\nTotal Amount: 5487\n",
+    "expected": {
+      "supplier": "Oak Stationery",
+      "number": "PR-2044",
+      "date": "2026-12-04",
+      "subtotal": "4650",
+      "tax": "837",
+      "total": "5487"
+    }
+  },
+  {
+    "text": "Supplier Oak Stationery\nInvoice No. PR-2045\nDate 2026-12-04\n\nNet Amount 4700\nTotal GST 846\n\nInvoice Total 5546\n",
+    "expected": {
+      "supplier": "Oak Stationery",
+      "number": "PR-2045",
+      "date": "2026-12-04",
+      "subtotal": "4700",
+      "tax": "846",
+      "total": "5546"
+    }
+  },
+  {
+    "text": "Sellername Oak Stationery\nInvoice serial number PR-2046\nDate of billing 2026-12-04\nTaxable base 4750\n\nGST levied 855\n\nTotal incl. taxes 5605\n",
+    "expected": {
+      "supplier": "Oak Stationery",
+      "number": "PR-2046",
+      "date": "2026-12-04",
+      "subtotal": "4750",
+      "tax": "855",
+      "total": "5605"
+    }
+  },
+  {
+    "text": "Vendor Oak Stationery\nInvoice ID PR-2047\nIssue date 2026-12-04\nTaxable Amount 4800\nTax amount 864\nGross payable 5664\n",
+    "expected": {
+      "supplier": "Oak Stationery",
+      "number": "PR-2047",
+      "date": "2026-12-04",
+      "subtotal": "4800",
+      "tax": "864",
+      "total": "5664"
+    }
+  },
+  {
+    "text": "From Oak Stationery\nBill No. PR-2048\n\nBill Date 2026-12-04\nNet Value 4850\n\nTax Total 873\n\nTotal Amount 5723\n",
+    "expected": {
+      "supplier": "Oak Stationery",
+      "number": "PR-2048",
+      "date": "2026-12-04",
+      "subtotal": "4850",
+      "tax": "873",
+      "total": "5723"
+    }
+  },
+  {
+    "text": "Supplier - Oak Stationery\nInvoice No. - PR-2049\nDate - 2026-12-04\n\nNet Amount - 4900\n\nTotal GST - 882\n\nInvoice Total - 5782\n",
+    "expected": {
+      "supplier": "Oak Stationery",
+      "number": "PR-2049",
+      "date": "2026-12-04",
+      "subtotal": "4900",
+      "tax": "882",
+      "total": "5782"
+    }
+  },
+  {
+    "text": "Seller name - Oak Stationery\nInvoice serial number - PR-2050\nDate of billing - 2026-12-04\nTaxable base - 4950\n\nGST levied - 891\n\nTotal incl. taxes - 5841\n",
+    "expected": {
+      "supplier": "Oak Stationery",
+      "number": "PR-2050",
+      "date": "2026-12-04",
+      "subtotal": "4950",
+      "tax": "891",
+      "total": "5841"
+    }
+  },
+  {
+    "text": "Vendor - Oak Stationery\nInvoice ID - PR-2051\nIssue date - 2026-12-04\nTaxable Amount - 5000\nTax amount - 900\n\nGross payable - 5900\n",
+    "expected": {
+      "supplier": "Oak Stationery",
+      "number": "PR-2051",
+      "date": "2026-12-04",
+      "subtotal": "5000",
+      "tax": "900",
+      "total": "5900"
+    }
+  },
+  {
+    "text": "From - Oak Stationery\nBill No. - PR-2052\n\nBill Date - 2026-12-04\nNet Value - 5050\n\nTax Total - 909\n\nTotal Amount - 5959\n",
+    "expected": {
+      "supplier": "Oak Stationery",
+      "number": "PR-2052",
+      "date": "2026-12-04",
+      "subtotal": "5050",
+      "tax": "909",
+      "total": "5959"
+    }
+  }
+]

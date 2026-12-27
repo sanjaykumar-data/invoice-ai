@@ -3,6 +3,9 @@ export function records(client,user){
  const unwrap=({data,error})=>{if(error||!data)throw Error('Unable to sync. Check your connection and sign in again.');return data};
  const unpack=({id,revision,details})=>({...details,id,revision});
  return {
+  async history(id){
+   return unwrap(await client.from('invoice_versions').select('revision,saved_at,details').eq('owner_id',user).eq('invoice_id',id).order('revision',{ascending:false}).limit(10));
+  },
   async list(){
    const all=[];let cursor;
    for(;;){

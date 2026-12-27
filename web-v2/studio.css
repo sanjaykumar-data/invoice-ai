@@ -1,0 +1,73 @@
+:root{font-family:Inter,"Segoe UI",Arial,sans-serif;letter-spacing:-.015em}
+body:has(#vault[open]){overflow:hidden}
+#vault[open]{display:grid;align-items:center;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:0;background:#080808;color:#fafafa;--surface:#101010;--ink:#fafafa;--muted:#adadad;--bg:#141414;--edge:#363636;color-scheme:dark}
+.gate{display:grid;grid-template-columns:1fr 1fr;min-height:100%;align-items:center}
+.cover{background:radial-gradient(ellipse at 75% 90%,#252525,transparent 64%),linear-gradient(145deg,#1c1c1c,#0b0b0b 65%);position:relative;isolation:isolate;overflow:hidden;align-self:stretch;margin:18px;border:1px solid #2b2b2b;border-radius:24px;padding:clamp(30px,4vw,80px);min-height:590px}
+.cover .identity{font-size:24px;letter-spacing:-1px}
+.cover .logo{width:38px;height:38px;border-radius:11px}
+.pitch{position:absolute;top:23%;max-width:84%}
+.pitch h2{font-size:clamp(50px,5.5vw,102px);font-weight:520;letter-spacing:-.07em;line-height:1.01}
+.pitch em{font-family:Georgia,serif;font-weight:400;letter-spacing:-.06em;color:#cbcbcb}
+.pitch p{color:#bdbdbd;font-size:clamp(15px,1.2vw,20px);max-width:345px;margin-top:24px;line-height:1.55}
+#wave{position:absolute;bottom:-7%;left:0;width:100%;height:48%;z-index:-1;mask-image:linear-gradient(transparent,#000 28%,#000 80%,transparent)}
+#unlock-form{width:min(360px,84%);justify-self:center;gap:0;padding:46px 0;min-width:0}
+#vault-title{font-size:38px;font-weight:600;letter-spacing:-1.65px}
+#vault-title+p{font-size:15px;margin:9px 0 27px}
+#google{margin:0;display:block;max-width:100%;overflow:hidden;border-radius:6px}
+.split{display:flex;align-items:center;gap:15px;font-size:12px;color:#aaa;margin:24px 0}
+.split:before,.split:after{content:"";height:1px;background:#303030;flex:1}
+#vault label{margin:0 0 9px;font-weight:500;font-size:14px}
+#vault input,#vault button{border-radius:9px;font-size:15px;min-height:47px;margin:0 0 14px}
+#vault input{background:#111;padding:12px 14px}
+#vault input:focus{outline:1px solid #eee;outline-offset:1px}
+#vault .primary{background:#fafafa;color:#080808}
+#vault .primary:hover{background:#ddd}
+#vault .account-note{border-top:1px solid #292929;margin-top:17px;padding-top:19px;color:#999;line-height:1.6;font-size:13px}
+#vault-error:not(:empty){padding:12px 0;color:#ddd}
+main{padding:clamp(22px,3.4vw,60px)}
+header{padding-bottom:24px;border-bottom:1px solid var(--edge)}
+h1{font-size:clamp(28px,2.7vw,40px);letter-spacing:-.05em}
+.dark{--surface:#111!important;--edge:#292929!important}
+.stats button.card{color:var(--ink);text-align:left;font-weight:450}
+.stats button.card:hover,tbody tr:hover{background:var(--soft)}
+.metric{font-weight:600;letter-spacing:-.045em;margin:14px 0}
+.stats small{font-size:12px}
+.bar-track{height:6px}
+.bar-row{margin:21px 0}
+.bar-label{font-size:13px;margin-bottom:8px}
+td{padding-block:15px;font-size:14px}
+td:nth-child(4){font-weight:600}
+td button{font-size:12px;padding:6px 12px}
+th:first-child{border-radius:7px 0 0 7px}
+#history{padding:14px 16px;background:var(--soft);margin-bottom:20px;border-radius:10px}
+#versions{margin:12px 0 0;font-size:13px}
+#versions button{display:block;margin-top:8px;font-weight:500}
+.drop{border:1px dashed #666;padding:36px 12px;margin-top:18px;position:relative}
+.drop input{position:absolute;opacity:0;width:1px;height:1px;padding:0;pointer-events:none}
+.pickers{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:15px}
+.pickers label{color:var(--ink);border:1px solid #666;border-radius:8px;padding:10px 15px;cursor:pointer;margin:0}
+.pickers label:first-child{background:var(--ink);color:var(--bg)}
+.drop:focus-within{outline:2px solid var(--ink)}
+.field-grid{gap:18px}
+#invoice-form>.actions{border-top:1px solid var(--edge);padding-top:20px}
+#notice:not(:empty){position:sticky;top:8px;z-index:2;box-shadow:0 6px 22px #0002}
+@media(max-width:800px){
+.gate{grid-template-columns:1fr;grid-template-rows:auto 1fr;align-items:start}
+.cover{min-height:130px;height:18svh;margin:10px;padding:24px;border-radius:16px}
+.cover .identity{font-size:21px}
+.pitch{display:none}
+#wave{width:100%;height:95%;bottom:-30%;transform:rotate(-5deg);opacity:.65}
+#unlock-form{padding:28px 0 38px}
+#vault-title{font-size:32px}
+}
+@media(max-width:720px){
+main{padding:20px 14px}
+header{gap:14px;margin-bottom:16px;padding-bottom:16px}
+.header-actions{width:100%;justify-content:flex-start}
+.header-actions .primary{margin-left:auto}
+.field-grid{gap:12px}
+.stats .metric{font-size:clamp(18px,5vw,23px)}
+nav button{min-height:42px}
+input,select,textarea,#vault input{font-size:16px}
+}
+input.missing{border:1px dashed var(--ink);background:var(--soft)}

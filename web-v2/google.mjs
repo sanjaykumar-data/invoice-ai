@@ -6,6 +6,7 @@ export async function googleRequest(action,params={}){
 export function googleRecords(user){
  const request=(action,params)=>googleRequest(action,{...params,account:user.id});
  return {
+  history:id=>request('history',{id}),
   async list(){
    const result=[];let cursor;
    for(;;){
@@ -32,7 +33,7 @@ export async function renderGoogle(container,report){
    try{report('Checking your Google account…');await googleRequest('login',{credential});location.replace('/')}
    catch{report('Google sign-in failed. Reload this page and try again.')}
   }});
-  googleId.renderButton(container,{theme:'outline',size:'large',text:'continue_with',width:Math.min(360,container.clientWidth)});
+  googleId.renderButton(container,{theme:'outline',shape:'rectangular',size:'large',text:'continue_with',width:Math.min(360,container.clientWidth)});
  };
  document.head.append(script);
 }
