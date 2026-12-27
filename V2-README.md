@@ -6,7 +6,7 @@ Only the allowlisted production origin should be used for live authentication.
 Public Neon service URLs are bundled at build time. Never put database passwords or OAuth secrets in browser code.
 
 ## Account and storage
-Email one-time codes use Neon Auth. For Google, create a Google Web OAuth client with the exact callback URL listed under Neon Auth > OAuth providers. Configure custom keys there, then switch googleConfigured in web-v2/app.mjs to true and redeploy. Shared Google keys are for team testing only. Configure dedicated SMTP before scaling email delivery.
+Email one-time codes use Neon Auth. Google Identity Services uses the public web client ID and a server-verified ID token. Configure the production origin in Google Cloud. Google sessions end at token expiration. Use the same method across devices. No automatic linking by email. Configure a restricted invoice_google login without BYPASSRLS, then apply database/002.sql and supply INVOICE_GOOGLE_DB only to the production server. Never deploy database credentials in dist/. Configure dedicated SMTP before scaling email delivery.
 
 Apply database/001.sql only to a fresh Neon Auth + Data API database. The live project already has this schema. Each invoice has a UUID, revision, server timestamps and JSON details. Authenticated records are restricted to their owner by row-level security. Updates and deletes compare revisions. Refresh fetches other devices' changes. Clearing browser storage does not remove cloud invoices. CSV exports contain sensitive plain text. Original uploads are processed in memory, not archived. Older local vaults are still accessible locally and are never silently uploaded. No independent backup schedule or recovery guarantee is included.
 

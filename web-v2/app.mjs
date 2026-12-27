@@ -1,3 +1,4 @@
+import {googleRecords,googleRequest,renderGoogle} from './google.mjs';
 import {readPage,pdfText} from './ocr.mjs';
 import {records} from './records.mjs';
 import {fields,blank,extract,audit,gst,csv,stats,money,num,round} from './engine.mjs';
@@ -16,7 +17,7 @@ async function save(row,remove=false){
   if(writing)throw Error('Save already in progress');
   writing=true;
   try{
-   const active=await client.auth.getSession();
+   const active=googleUser?{data:await googleRequest("session")}:await client.auth.getSession();
    if(active.data?.user?.id!==account.id)throw Error('Account changed. Reload before saving.');
    const rev=await db.write(row,remove);
    if(!remove)row.revision=rev;
@@ -33,8 +34,15 @@ function showVault(){
  $('#local').inert=!client;$('#local').hidden=!localStorage.getItem(store);
  if(!vault.open)vault.showModal();
 }
+let googleUser=false;
 async function connect(){
  try{
+  const identity=await googleRequest('session').catch(()=>null);
+  if(identity?.user){
+   const remote=googleRecords(identity.user);
+   rows=await remote.list();db=remote;account=identity.user;googleUser=true;
+   key='cloud';session++;vault.close();go('overview');return;
+  }
   client=(await import('./cloud.mjs')).client;
   const {data,error}=await client.auth.getSession();
   if(error)throw error;
@@ -45,10 +53,8 @@ async function connect(){
   rows=fetched;vault.close();go('overview');
  }catch{
   authError('Cloud session unavailable. Retry sign-in or reload the page.');
- }finally{submitEmail.disabled=false;$('#google').disabled=false;$('#local').inert=false}
+ }finally{submitEmail.disabled=false;$('#local').inert=false;if(!key)renderGoogle($('#google'),authError).catch(()=>authError('Google unavailable. Please use email.'))}
 }
-const googleConfigured=false; // Enable after setting custom credentials in Neon Auth.
-$('#google').hidden=!googleConfigured;
 const mail=$('#account-email'), code=$('#otp-code'),submitEmail=$('#email-continue');
 function resetEmail(){
  code.hidden=true;code.value='';mail.readOnly=false;
@@ -79,15 +85,6 @@ submitEmail.onclick=async()=>{
 };
 for(const el of [mail,code])el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();submitEmail.click()}};
 
-$('#google').onclick=async()=>{
- const btn=$('#google');btn.disabled=true;authError('Connecting to Google…');
- try{
-  if(!client)client=(await import('./cloud.mjs')).client;
-  const {error}=await client.auth.signIn.social({provider:'google',callbackURL:location.origin+'/'});
-  if(error)throw error;
- }catch{authError('Google sign-in could not start. Please retry.')}
- finally{btn.disabled=false}
-};
 $('#refresh').onclick=async()=>{
  if(!db||writing)return;
  const remote=db;
@@ -97,7 +94,7 @@ $('#refresh').onclick=async()=>{
 vault.addEventListener('cancel',e=>e.preventDefault());
 $('#unlock-form').addEventListener('submit',async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;try{const p=$('#password').value,existing=localStorage.getItem(store);if(!existing||db||!$('#password').value)return;if(existing){const v=JSON.parse(existing);const s=unb64(v.salt),k=await derive(p,s);const data=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(v.iv)},k,unb64(v.cipher))));if(!Array.isArray(data))throw Error();salt=s;key=k;rows=data}session++;$('#password').value='';vault.close();render()}catch{key=null;$('#vault-error').textContent='Could not unlock or create workspace. Check the passphrase and browser storage.'}finally{btn.disabled=false}});
 $('#lock').onclick=async()=>{await saveQueue.catch(()=>{});if(writing)return;
- const remote=db;db=null;account=null;session++;key=null;salt=null;rows=[];draft=blank();raw='';chat=[];content.replaceChildren();notify('');showVault();if(remote){try{const result=await client.auth.signOut();if(result.error)throw result.error;location.replace(location.origin+'/')}catch{authError('Sign-out failed. Reconnect and retry before leaving this device.')}}};
+ const remote=db;db=null;account=null;session++;key=null;salt=null;rows=[];draft=blank();raw='';chat=[];content.replaceChildren();notify('');showVault();if(remote){try{const result=googleUser?await googleRequest('logout'):await client.auth.signOut();if(result.error)throw result.error;location.replace(location.origin+'/')}catch{authError('Sign-out failed. Reconnect and retry before leaving this device.')}}};
 $('#theme').onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('invoice-ai-theme',document.body.classList.contains('dark')?'dark':'light')};
 document.body.classList.toggle('dark',localStorage.getItem('invoice-ai-theme')!=='light');
 document.addEventListener('click',e=>{const nav=e.target.closest('[data-page]');if(nav&&key&&!writing){if(nav.dataset.page==='scan'&&nav.closest('header')&&draft.id){draft=blank();raw=''}page=nav.dataset.page;notify('');render()}});

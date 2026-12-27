@@ -3,7 +3,7 @@
 <main><header><div><p class="eyebrow">INVOICE INTELLIGENCE</p><h1 id="page-title">Overview</h1></div><div class="header-actions"><button id="theme" class="secondary" aria-label="Toggle dark mode">◐</button><button id="refresh" class="secondary" hidden>Refresh</button><button id="lock" class="secondary">Lock</button><button data-page="scan" class="primary">＋ New invoice</button></div></header><div id="notice" role="status" aria-live="polite"></div><div id="content"></div></main>
 <dialog id="vault"><form id="unlock-form" novalidate><div class="identity"><span class="logo"><i></i><i></i><i></i></span>Invoice AI</div><h2 id="vault-title">Sign in to Invoice AI</h2>
 <p>Scan invoices and keep your records in sync across devices. Saved invoice fields are stored in your cloud account. Original files stay on your device.</p>
-<button class="primary" id="google" hidden type="button" disabled>Continue with Google</button>
+<div id="google"></div><small>Use the same sign-in method each time. Google and email codes open separate workspaces.</small>
 <label for="account-email">Email address</label>
 <input type="email" placeholder="you@company.com" id="account-email" autocomplete="email" required>
 <input type="text" id="otp-code" aria-label="Verification code" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter your email code" maxlength="12" hidden>
