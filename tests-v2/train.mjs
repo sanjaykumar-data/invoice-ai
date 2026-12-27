@@ -1,23 +1,23 @@
 import fs from 'node:fs';
 import {features,extract,fields} from '../web-v2/engine.mjs';
 const aliases={
- supplier:['supplier','supplier name','vendor','vendor name','seller','seller name','from company','billed by'],
+ supplier:['merchant name','issued by','company name','service provider','supplier','supplier name','vendor','vendor name','seller','seller name','from company','billed by'],
  email:['email','supplier email','vendor email','email address','seller email'],
  gstin:['gstin','supplier gstin','gst number','gst registration number','vendor gstin'],
- number:['inv number','invoice code','inv no','tax invoice no','invoice number','invoice no','invoice ref','invoice id','bill number','bill no','document number'],
+ number:['invoice serial no','inv ref','bill reference','document id','inv number','invoice code','inv no','tax invoice no','invoice number','invoice no','invoice ref','invoice id','bill number','bill no','document number'],
  date:['invoice date','billing date','bill date','issue date','date issued','date of invoice'],
  due:['due date','payment due date','pay by','due on','payment deadline'],
- subtotal:['subtotal','sub total','net amount','taxable value','taxable amount','net total'],
+ subtotal:['amount before tax','pre tax amount','taxable subtotal','subtotal','sub total','net amount','taxable value','taxable amount','net total'],
  cgst:['cgst','central gst','central tax','cgst amount','central goods tax'],
  sgst:['sgst','state gst','state tax','sgst amount','state goods tax'],
  igst:['igst','integrated gst','integrated tax','igst amount','integrated goods tax'],
- tax:['tax total','total tax','total gst','gst total','tax amount','combined tax'],
- total:['net payable','total due','bill total','grand total','invoice total','total payable','amount due','balance due','total amount','final total'],
+ tax:['gst payable','combined gst','taxes','goods and services tax','tax total','total tax','total gst','gst total','tax amount','combined tax'],
+ total:['gross invoice amount','amount payable','grand amount','total incl tax','final payable','net payable','total due','bill total','grand total','invoice total','total payable','amount due','balance due','total amount','final total'],
  place:['place of supply','supply location','supply state','destination state','place supply'],
  terms:['payment terms','credit terms','terms of payment','payment conditions','terms'],
  phone:['phone','telephone','supplier phone','contact number','vendor telephone'],
  address:['address','supplier address','vendor address','registered address','seller address'],
- other:['po number','order number','bill to','buyer gstin','delivery date','description','quantity','rate','discount','purchase order','customer','buyer','ship to','bank account','currency','reference']
+ other:['amount paid','previous balance','round off','discount amount','account no','payment reference','packing charge','freight','shipping cost','order id','po number','order number','bill to','buyer gstin','delivery date','description','quantity','rate','discount','purchase order','customer','buyer','ship to','bank account','currency','reference']
 };
 const model={classes:{},n:0,vocab:0},vocab=new Set();
 for(const [key,labels] of Object.entries(aliases)){let c={n:0,total:0,words:{}};model.classes[key]=c;for(const label of labels){for(const variant of [label,label+' #',label.replaceAll(' ','-'),label.toUpperCase(),label+' (INR)',label.replaceAll('o','0'),label.replaceAll('i','1'),label.replaceAll('l','I')]){c.n++;model.n++;for(const t of features(variant)){c.words[t]=(c.words[t]||0)+1;c.total++;vocab.add(t)}}}}model.vocab=vocab.size;

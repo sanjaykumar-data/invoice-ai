@@ -1,12 +1,15 @@
-# Invoice AI v2
-The original FastAPI, Flutter and web source is preserved; the Vercel version is in `web-v2/`. Run `python -m http.server 8765 --directory web-v2` and open localhost:8765. The browser uses a local AES-GCM encrypted vault (PBKDF2-SHA256, 600,000 iterations). It is not a cloud account; data is device/browser/origin-specific. Use encrypted backups; losing the passphrase means losing access. No provider keys, invoices or credentials are committed. OCR/PDF processing uses pinned CDN libraries; only enter sensitive production data after reviewing those dependencies and the application security. No automatic supplier notifications, mock data or remote LLM calls. The assistant is deterministic, not generative. GST inputs are user-selected arithmetic, not tax advice.
-## Testing
-- `node tests-v2/train.mjs` trains the Naive Bayes label classifier and runs the synthetic development benchmark (label variants repeated, not independent real data).
-- `node tests-v2/test.mjs` runs engine assertions.
-- `node tests-v2/evaluate-ocr.mjs` requires Python Pillow, DejaVu fonts and Tesseract; evaluates synthetic image recognition with desktop Tesseract.
-- `node tests-v2/browser.cjs` requires Playwright, a working Chromium binary and a local server on port 8765.
-## Limitations
-English OCR only; complex layouts, handwritten invoices, and real-world evaluation remain unverified. The parser recognizes labeled invoice fields and pipe-delimited item rows; review all fields. No cloud sync, server login, automated emails, native mobile updates, or independent security audit. CSV and browser print are available. Static deployment deliberately uses no paid AI or database services.
+# Invoice AI cloud workspace
 
-## Monochrome update
-Black is the default and a saved light preference remains supported. Explore a temporary demo opens isolated in-memory fictional records. Exit demo discards edits. The model now trains on 904 generated label examples. Run node tests-v2/compare.mjs from the root for the 48 synthetic cases (four label sets by four separators, repeated with varied IDs). Using the same test generator on the original engine and model at 488efb7 produced 138/384 fields. The updated pipeline scored 384/384. The cases informed development, so the results measure regression coverage only. No general accuracy estimate is available. The parser also supports simple whitespace-separated rows under a Description Qty Rate Amount header.
+The upgrade branch serves web-v2, independent of the original Python and Flutter clients.
+Run npm install, npm run build and python -m http.server 8765 --directory dist.
+Only the allowlisted production origin should be used for live authentication.
+Public Neon service URLs are bundled at build time. Never put database passwords or OAuth secrets in browser code.
+
+## Account and storage
+Email one-time codes use Neon Auth. For Google, create a Google Web OAuth client with the exact callback URL listed under Neon Auth > OAuth providers. Configure custom keys there, then switch googleConfigured in web-v2/app.mjs to true and redeploy. Shared Google keys are for team testing only. Configure dedicated SMTP before scaling email delivery.
+
+Apply database/001.sql only to a fresh Neon Auth + Data API database. The live project already has this schema. Each invoice has a UUID, revision, server timestamps and JSON details. Authenticated records are restricted to their owner by row-level security. Updates and deletes compare revisions. Refresh fetches other devices' changes. Clearing browser storage does not remove cloud invoices. CSV exports contain sensitive plain text. Original uploads are processed in memory, not archived. Older local vaults are still accessible locally and are never silently uploaded. No independent backup schedule or recovery guarantee is included.
+
+## Tests
+Run node tests-v2/train.mjs to regenerate the label classifier, node tests-v2/test.mjs for regression checks, node tests-v2/compare.mjs for varied separators and node tests-v2/evaluate-ocr.mjs with Python, Pillow, DejaVu fonts and desktop Tesseract. Browser checks need Playwright and a local build server.
+Synthetic labels include generated variants. Development examples repeat layouts and were used to refine rules. They cannot determine real accuracy. English OCR retries lower confidence pages with increased contrast. Always check tax and total values against the original before saving.

@@ -1,5 +1,5 @@
 {
-  "trainingExamples": 904,
+  "trainingExamples": 1144,
   "testInvoices": 120,
   "distinctHeldOutLabelForms": 16,
   "correctFields": 1920,

@@ -1,0 +1,14 @@
+{
+  "private": true,
+  "scripts": {
+    "build": "node tests-v2/test.mjs && mkdir -p dist && cp web-v2/* dist/ && esbuild cloud-entry.mjs --bundle --platform=browser --format=esm --minify --outfile=dist/cloud.mjs && node tests-v2/records-test.mjs && mkdir -p dist/ocr && cp node_modules/tesseract.js/dist/tesseract.min.js node_modules/tesseract.js/dist/worker.min.js dist/ocr/ && cp node_modules/tesseract.js-core/*.wasm.js dist/ocr/ && cp node_modules/@tesseract.js-data/eng/4.0.0/eng.traineddata.gz dist/ocr/ && cp node_modules/pdfjs-dist/build/pdf*.mjs dist/ocr/"
+  },
+  "dependencies": {
+    "@neon/neon-js": "0.10.3",
+    "esbuild": "0.25.12",
+    "tesseract.js": "5.1.1",
+    "tesseract.js-core": "5.1.1",
+    "@tesseract.js-data/eng": "1.0.0",
+    "pdfjs-dist": "4.10.38"
+  }
+}

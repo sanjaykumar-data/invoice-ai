@@ -11,3 +11,7 @@ assert.equal(stats([{...inv,status:'Paid'}]).paid,1180);console.log('12 extracti
 const multi=extract('Buyer GSTIN: 33ABCDE1234F1Z5\nPO Number: 987\nInvoice #: INV-123\nCGST @ 9%: 90\nDescription Qty Price Amount\nOffice Paper 2 500 1000',model);
 assert.equal(multi.gstin,'');assert.equal(multi.number,'INV-123');assert.equal(multi.cgst,'90');assert.equal(multi.items[0].name,'Office Paper');
 console.log('Buyer exclusion, invoice identifier, rate label and table tests passed');
+import {pdfText} from '../web-v2/ocr.mjs';
+assert.equal(pdfText(['Supplier:','Ink','Total:','100'].map((str,i)=>({str,transform:[1,0,0,1,(i%2)*55,40-Math.floor(i/2)*15],width:50,height:10}))), 'Supplier: Ink\nTotal: 100');
+assert.equal(extract('Invoice No: X-3   Invoice Date: 2026-01-02',model).date,'2026-01-02');
+assert.equal(extract('Previous balance: 1200\nAmount paid: 800',model).total,'');

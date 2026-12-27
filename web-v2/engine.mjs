@@ -4,7 +4,12 @@ export const round=n=>Math.round((n+Number.EPSILON)*100)/100;
 export const fields={supplier:'Supplier',email:'Supplier email',gstin:'GSTIN',number:'Invoice number',date:'Invoice date',due:'Due date',subtotal:'Subtotal',cgst:'CGST',sgst:'SGST',igst:'IGST',tax:'Tax total',total:'Grand total',place:'Place of supply',terms:'Payment terms',phone:'Supplier phone',address:'Supplier address'};
 export const tokens=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);
 export function features(s){const w=tokens(s);return [...w,...w.slice(1).map((x,i)=>w[i]+'_'+x),...w.flatMap(x=>Array.from({length:Math.max(0,x.length-2)},(_,i)=>'#'+x.slice(i,i+3)))];}
-export function classify(label,model){const f=features(label);const scores=Object.entries(model.classes).map(([k,c])=>[k,Math.log(c.n/model.n)+f.reduce((s,t)=>s+Math.log(((c.words[t]||0)+1)/(c.total+model.vocab)),0)]).sort((a,b)=>b[1]-a[1]);return scores[0]&&scores[0][1]-scores[1][1]>.65?scores[0][0]:null}
+const compiled=new WeakMap();
+export function classify(label,model){
+ let cached=compiled.get(model);
+ if(!cached){cached=new Map();compiled.set(model,cached)}
+ if(cached.has(label))return cached.get(label);
+ const f=features(label);const scores=Object.entries(model.classes).map(([k,c])=>[k,Math.log(c.n/model.n)+f.reduce((s,t)=>s+Math.log(((c.words[t]||0)+1)/(c.total+model.vocab)),0)]).sort((a,b)=>b[1]-a[1]);const best=scores[0]&&scores[0][1]-scores[1][1]>.65?scores[0][0]:null;if(cached.size<512)cached.set(label,best);return best}
 export const blank=()=>({...Object.fromEntries(Object.keys(fields).map(k=>[k,''])),items:[],status:'Review',source:'Manual'});
 const commonLabel=/^(supplier(?: name)?|vendor(?: name)?|seller(?: name)?|invoice (?:no\.?|number|id|#|date)|inv (?:no\.?|number)|bill (?:no\.?|number|date)|dated|due date|gstin|grand total|net payable|taxable (?:value|amount)|sub ?total|total (?:tax|gst|payable)|tax amount|gst total|[csi]gst|amount due|invoice total|central gst|state gst|integrated gst|total)$/i;
 function normalizeLabel(s){
@@ -24,7 +29,7 @@ function readPair(line,next){
 }
 export function extract(text,model){
  const out=blank();out.source='Extracted text';
- const lines=text.normalize('NFKC').split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+ const lines=text.normalize('NFKC').replace(/[ \t]{2,}(?=(?:invoice date|invoice no\.?|date|due date|GSTIN|CGST|SGST|IGST|grand total)\s*[:=])/gi,'\n').split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
  let table=false;
  for(let idx=0;idx<lines.length;idx++){
   const line=lines[idx];
@@ -34,10 +39,12 @@ export function extract(text,model){
   if(row){out.items.push({name:row[1],qty:row[2],rate:row[3],amount:row[4],hsn:row[5]||''});continue}
   const pair=readPair(line,lines[idx+1]);if(!pair)continue;
   const [label,v,continued]=pair;
-  if(/^(?:buyer|recipient|customer|bill to|ship to|po\b|order|delivery|purchase|discount|bank)/.test(label))continue;
+  if(/^(?:amount paid|round off|previous balance|account no|buyer|recipient|customer|bill to|ship to|po\b|order|delivery|purchase|discount|bank)/.test(label))continue;
   const key=/gstin|gst registration/.test(label)?'gstin':/due.*date|date.*due|deadline|pay by/.test(label)?'due':/date/.test(label)?'date':
    /^(?:invoice|inv|bill)\s*(?:#|id|no\.?|number)$/.test(label)?'number':
-   /^(?:cgst|sgst|igst)$/.test(label)?label:label==='total'?'total':classify(label,model);
+   /^(?:cgst|sgst|igst)$/.test(label)?label:/^(?:net subtotal|taxable amount|sub ?total|taxable value|amount before tax)$/.test(label)?'subtotal':
+   /^(?:total tax(?: amount)?|tax amount|tax total|total gst|gst total)$/.test(label)?'tax':
+   label==='total'?'total':classify(label,model);
   if(!key||key==='other'||out[key]&&!(key==='total'&&/grand total|invoice total/.test(label)))continue;
   if(continued)idx++;
   if(['subtotal','cgst','sgst','igst','tax','total'].includes(key)){

@@ -157,3 +157,5 @@ nav button.active {background:white;color:#090909;font-weight:680}
 @media(max-width:420px){.field-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{body.dark{--ink:black;--surface:white;--bg:white;--muted:#444;--edge:#ccc;color-scheme:light}main>.cols,#content>.cols{display:none}}
+.aside-bottom{overflow-wrap:anywhere}summary{cursor:pointer;font-weight:600;font-size:14px}#local{padding-top:10px}#local p{margin:14px 0}#local button{margin-top:12px}#google{margin-top:15px}#google:before{content:"G";margin-right:12px;font-size:17px;font-weight:900}
+[hidden]{display:none!important}#vault #google:disabled{cursor:wait}
