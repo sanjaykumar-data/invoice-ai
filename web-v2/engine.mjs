@@ -6,17 +6,43 @@ export const tokens=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).f
 export function features(s){const w=tokens(s);return [...w,...w.slice(1).map((x,i)=>w[i]+'_'+x),...w.flatMap(x=>Array.from({length:Math.max(0,x.length-2)},(_,i)=>'#'+x.slice(i,i+3)))];}
 export function classify(label,model){const f=features(label);const scores=Object.entries(model.classes).map(([k,c])=>[k,Math.log(c.n/model.n)+f.reduce((s,t)=>s+Math.log(((c.words[t]||0)+1)/(c.total+model.vocab)),0)]).sort((a,b)=>b[1]-a[1]);return scores[0]&&scores[0][1]-scores[1][1]>.65?scores[0][0]:null}
 export const blank=()=>({...Object.fromEntries(Object.keys(fields).map(k=>[k,''])),items:[],status:'Review',source:'Manual'});
+const commonLabel=/^(supplier(?: name)?|vendor(?: name)?|seller(?: name)?|invoice (?:no\.?|number|id|#|date)|inv (?:no\.?|number)|bill (?:no\.?|number|date)|dated|due date|gstin|grand total|net payable|taxable (?:value|amount)|sub ?total|total (?:tax|gst|payable)|tax amount|gst total|[csi]gst|amount due|invoice total|central gst|state gst|integrated gst|total)$/i;
+function normalizeLabel(s){
+ return s.trim().toLowerCase().replace(/^lnvoice/,'invoice').replace(/supp[i1]ier/,'supplier')
+  .replace(/tota[i1]$/,'total').replace(/([a-z])0(?=[a-z])/g,'$1o')
+  .replace(/\s*[(]?\s*@?\s*\d+(?:\.\d+)?\s*%\s*\)?$/,'').trim();
+}
+function readPair(line,next){
+ let match=line.match(/^(.{1,50}?)\s*(?:[:=]|\s[-–—]\s|\s{2,})\s*(.+)$/);
+ if(match)return [normalizeLabel(match[1]),match[2].trim(),false];
+ const label=normalizeLabel(line.replace(/:$/,''));
+ if(commonLabel.test(label)&&next&&!commonLabel.test(normalizeLabel(next))&&!next.includes(':'))return [label,next,true];
+ match=line.match(/^(.{1,40}?)\s+((?:₹|INR|Rs\.?)?\s*[\d,.]+)$/i);
+ if(match&&commonLabel.test(normalizeLabel(match[1])))return [normalizeLabel(match[1]),match[2],false];
+ match=line.match(/^((?:invoice|inv|bill)\s*(?:no\.?|number|#|id|date)|due date|gstin)\s+(.+)$/i);
+ return match?[normalizeLabel(match[1]),match[2],false]:null;
+}
 export function extract(text,model){
  const out=blank();out.source='Extracted text';
- for(const raw of text.split(/\r?\n/)){const line=raw.trim();if(!line)continue;
-  const item=line.match(/^(.+?)\s*\|\s*(\d+)\s*\|\s*([\d,.]+)\s*\|\s*([\d,.]+)(?:\s*\|\s*(\d+))?$/);
-  if(item){out.items.push({name:item[1],qty:item[2],rate:item[3],amount:item[4],hsn:item[5]||''});continue}
-  const pair=line.match(/^([A-Za-z][A-Za-z 0-9./#()-]{0,38})\s*[:=]\s*(.+)$/) || line.match(/^([A-Za-z][A-Za-z ./#()-]{1,35}?)\s{2,}(.+)$/) || line.match(/^((?:grand total|amount due|invoice total|sub total|subtotal|CGST|SGST|IGST|total tax|tax total))\s+(₹?\s*[\d,.]+)$/i);
-  if(!pair)continue;
-  const label=pair[1].toLowerCase(); const key=/gstin|gst registration/.test(label)?'gstin':/due.*date|date.*due|deadline|pay by/.test(label)?'due':/date/.test(label)?'date':classify(pair[1],model);if(!key||out[key]||key==='other')continue;
-  const v=pair[2].trim();
-  if(['subtotal','cgst','sgst','igst','tax','total'].includes(key)){const n=num(v);if(n!==null)out[key]=String(n)}
-  else if(key==='gstin'){if(/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]Z[0-9A-Z]$/i.test(v))out[key]=v.toUpperCase()}
+ const lines=text.normalize('NFKC').split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+ let table=false;
+ for(let idx=0;idx<lines.length;idx++){
+  const line=lines[idx];
+  if(/description.*qty.*(?:price|rate).*amount/i.test(line)){table=true;continue}
+  const row=line.match(/^(.+?)\s*\|\s*([\d.]+)\s*\|\s*([\d,.]+)\s*\|\s*([\d,.]+)(?:\s*\|\s*(\d+))?$/)
+   ||(table&&line.match(/^(.+?)\s+(\d+(?:\.\d+)?)\s+([\d,.]+)\s+([\d,.]+)$/));
+  if(row){out.items.push({name:row[1],qty:row[2],rate:row[3],amount:row[4],hsn:row[5]||''});continue}
+  const pair=readPair(line,lines[idx+1]);if(!pair)continue;
+  const [label,v,continued]=pair;
+  if(/^(?:buyer|recipient|customer|bill to|ship to|po\b|order|delivery|purchase|discount|bank)/.test(label))continue;
+  const key=/gstin|gst registration/.test(label)?'gstin':/due.*date|date.*due|deadline|pay by/.test(label)?'due':/date/.test(label)?'date':
+   /^(?:invoice|inv|bill)\s*(?:#|id|no\.?|number)$/.test(label)?'number':
+   /^(?:cgst|sgst|igst)$/.test(label)?label:label==='total'?'total':classify(label,model);
+  if(!key||key==='other'||out[key]&&!(key==='total'&&/grand total|invoice total/.test(label)))continue;
+  if(continued)idx++;
+  if(['subtotal','cgst','sgst','igst','tax','total'].includes(key)){
+   const n=num(v.replace(/\/-$/,'').trim());if(n!==null)out[key]=String(n)
+  }else if(key==='gstin'){if(/^\d{2}[A-Z]{5}\d{4}[A-Z]\wZ[A-Z0-9]$/i.test(v))out[key]=v.toUpperCase()}
   else if(key==='email'){if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))out[key]=v}
   else out[key]=v;
  }

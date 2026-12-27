@@ -7,3 +7,6 @@ The original FastAPI, Flutter and web source is preserved; the Vercel version is
 - `node tests-v2/browser.cjs` requires Playwright, a working Chromium binary and a local server on port 8765.
 ## Limitations
 English OCR only; complex layouts, handwritten invoices, and real-world evaluation remain unverified. The parser recognizes labeled invoice fields and pipe-delimited item rows; review all fields. No cloud sync, server login, automated emails, native mobile updates, or independent security audit. CSV and browser print are available. Static deployment deliberately uses no paid AI or database services.
+
+## Monochrome update
+Black is the default and a saved light preference remains supported. Explore a temporary demo opens isolated in-memory fictional records. Exit demo discards edits. The model now trains on 904 generated label examples. Run node tests-v2/compare.mjs from the root for the 48 synthetic cases (four label sets by four separators, repeated with varied IDs). Using the same test generator on the original engine and model at 488efb7 produced 138/384 fields. The updated pipeline scored 384/384. The cases informed development, so the results measure regression coverage only. No general accuracy estimate is available. The parser also supports simple whitespace-separated rows under a Description Qty Rate Amount header.

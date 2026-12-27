@@ -8,3 +8,6 @@ assert.equal(gst(1000,18,false).total,'1180');assert.equal(gst(1000,18,true).igs
 assert.ok(audit({...inv,total:'1100'}).length);assert.ok(audit({...inv,id:'a'},[{...inv,id:'b'}]).some(x=>x.includes('duplicate')));
 assert.equal(extract('unstructured garbage',model).total,'');assert.ok(csv([{...blank(),supplier:'=SUM(2)'}]).includes("'=SUM"));
 assert.equal(stats([{...inv,status:'Paid'}]).paid,1180);console.log('12 extraction, GST, audit, export and analytics assertions passed');
+const multi=extract('Buyer GSTIN: 33ABCDE1234F1Z5\nPO Number: 987\nInvoice #: INV-123\nCGST @ 9%: 90\nDescription Qty Price Amount\nOffice Paper 2 500 1000',model);
+assert.equal(multi.gstin,'');assert.equal(multi.number,'INV-123');assert.equal(multi.cgst,'90');assert.equal(multi.items[0].name,'Office Paper');
+console.log('Buyer exclusion, invoice identifier, rate label and table tests passed');
