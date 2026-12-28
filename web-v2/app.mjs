@@ -29,6 +29,12 @@ async function save(row,remove=false){
  await saveQueue;
 }
 const authError=message=>$('#vault-error').textContent=message;
+function googleFailure(err){
+ authError(err instanceof TypeError?'Connection interrupted. Check your network and try again.':err.message);
+ const restart=$('#restart-google');
+ restart.hidden=false;
+ restart.onclick=()=>location.reload();
+}
 function stored(name){
  try{return localStorage.getItem(name)}catch{return null}
 }
@@ -61,7 +67,7 @@ async function openWorkspace(user,isGoogle){
 async function connect(){
  let user;
  try{
-  const identity=await googleRequest('session').catch(()=>null);
+  const identity=await googleRequest('session');
   user=identity?.user;
   if(user)return await openWorkspace(user,true);
   client=(await import('./cloud.mjs')).client;
@@ -87,11 +93,14 @@ async function connect(){
    const result=await googleRequest('login',{credential});
    loading('Opening workspace…');
    await openWorkspace(result.user,true);
-  }catch{
-   if(vault.open)authError('Google sign-in failed. Reload this page and try again.');
-   else stalled('Signed in. Reconnect to load your invoices.');
+  }catch(err){
+   if(vault.open)googleFailure(err);
+   else stalled('Signed in. '+err.message);
   }finally{setSigning(false)}
- }).catch(()=>{google.textContent='Google sign-in unavailable. Reload to retry.'});
+ }).catch(err=>{
+  google.textContent='Google sign-in unavailable.';
+  googleFailure(err instanceof Error?err:Error('Google could not load. Check your connection.'));
+ });
 }
 function setSigning(active){
  signing=active;
@@ -139,7 +148,7 @@ $('#refresh').onclick=async()=>{
  if(!db||writing)return;
  const remote=db,previous=rows;
  try{const result=await remote.list();if(remote!==db||writing||previous!==rows)return;rows=result;render();notify('Invoices refreshed.')}
- catch{notify('Could not refresh invoices. Check your connection.')}
+ catch(err){if(remote===db)notify(err.message)}
 };
 vault.addEventListener('cancel',e=>e.preventDefault());
 $('#unlock-form').addEventListener('submit',async e=>{e.preventDefault();const btn=e.submitter;if(!btn||signing||key)return;setSigning(true);btn.disabled=true;try{const p=$('#password').value,existing=localStorage.getItem(store);if(!existing||db||!$('#password').value)return;if(existing){const v=JSON.parse(existing);const s=unb64(v.salt),k=await derive(p,s);const data=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(v.iv)},k,unb64(v.cipher))));if(!Array.isArray(data))throw Error();salt=s;key=k;rows=data}session++;$('#password').value='';vault.close();render()}catch{key=null;$('#vault-error').textContent='Could not unlock or create workspace. Check the passphrase and browser storage.'}finally{btn.disabled=false;setSigning(false)}});

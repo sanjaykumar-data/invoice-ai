@@ -4,21 +4,35 @@ import {randomBytes} from 'node:crypto';
 const audience='197875859898-lmgs44p8n6epe7nsahmt82m9jnqcal9k.apps.googleusercontent.com';
 const google=new OAuth2Client(audience);
 const cookie=(key,value,seconds)=>'__Host-'+key+'='+value+'; HttpOnly; Path=/; Secure; SameSite=Strict; Max-Age='+seconds;
+const challengeName=nonce=>'challenge-'+nonce.slice(0,24);
+const validNonce=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
 const origin='https://invoice-ai-v2-neon.vercel.app';
 export default async function handler(req,res){
  res.setHeader('Cache-Control','private, no-store');
- const reject=status=>res.status(status).json({error:true});
+ const reject=(status,code='request_failed')=>{
+  if(code!=='request_failed')console.warn('Invoice auth',code);
+  return res.status(status).json({error:true,code});
+ };
  if(req.method!=='POST'||req.headers.origin!==origin||!req.headers['content-type']?.startsWith('application/json'))return reject(403);
  const {action,credential,account,cursor,id,revision,details}=req.body||{};
  const cookies=req.cookies||{};
+ // Each open Google popup must retain its own browser-bound challenge.
+ const pending=Object.keys(cookies).filter(k=>/^__Host-challenge-[a-f0-9]{24}$/.test(k));
+ const clear=k=>cookie(k.slice(7),'',0);
  if(action==='logout'){
-  res.setHeader('Set-Cookie',[cookie('invoice','',0),cookie('challenge','',0)]);
+  res.setHeader('Set-Cookie',[cookie('invoice','',0),cookie('challenge','',0),...pending.map(clear)]);
   return res.json({ok:true});
  }
  if(action==='start'){
   const nonce=randomBytes(32).toString('hex');
-  res.setHeader('Set-Cookie',cookie('challenge',nonce,900));
+  const expired=pending.slice(0,Math.max(0,pending.length-7)).map(clear);
+  res.setHeader('Set-Cookie',[...expired,cookie(challengeName(nonce),nonce,900)]);
   return res.json({clientId:audience,nonce});
+ }
+ if(action==='check'){
+  const {nonce}=req.body;
+  if(!validNonce(nonce)||cookies['__Host-'+challengeName(nonce)]!==nonce)return reject(401,'cookie_unavailable');
+  return res.json({ok:true});
  }
  const login=action==='login';
  const token=login?credential:cookies['__Host-invoice'];
@@ -26,12 +40,17 @@ export default async function handler(req,res){
  if(typeof token!=='string'||token.length>3800)return reject(401);
  let claims;
  try{claims=(await google.verifyIdToken({idToken:token,audience})).getPayload()}
- catch{return action==='session'?res.json({user:null}):reject(401)}
+ catch(err){
+  if(err?.response?.status>=500||['ENOTFOUND','ETIMEDOUT','ECONNRESET','EAI_AGAIN'].includes(err?.code))return reject(503,'provider_unavailable');
+  return action==='session'?res.json({user:null}):reject(401,'token_rejected');
+ }
  if(!claims?.sub||claims.email_verified!==true||!claims.email||claims.exp<=Date.now()/1000)return reject(401);
  const user={id:'google:'+claims.sub,email:claims.email};
  if(login){
-  if(!cookies['__Host-challenge']||claims.nonce!==cookies['__Host-challenge'])return reject(401);
-  res.setHeader('Set-Cookie',[cookie('invoice',token,Math.floor(claims.exp-Date.now()/1000)),cookie('challenge','',0)]);
+  if(!validNonce(claims.nonce))return reject(401,'challenge_expired');
+  const name=challengeName(claims.nonce);
+  if(cookies['__Host-'+name]!==claims.nonce)return reject(401,'challenge_expired');
+  res.setHeader('Set-Cookie',[cookie('invoice',token,Math.floor(claims.exp-Date.now()/1000)),cookie(name,'',0)]);
   return res.json({user});
  }
  if(action==='session')return res.json({user});
@@ -55,5 +74,5 @@ export default async function handler(req,res){
   if(action==='list'||action==='history')return res.json(rows);
   if(!rows.length)return reject(409);
   return res.json(rows[0]);
- }catch{return reject(503)}
+ }catch{return reject(503,'storage_unavailable')}
 }

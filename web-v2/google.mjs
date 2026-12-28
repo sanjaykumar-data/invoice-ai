@@ -1,6 +1,14 @@
 export async function googleRequest(action,params={}){
  const response=await fetch('/api/google',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...params}),cache:'no-store'});
- if(!response.ok)throw Error(response.status===409?'Invoice changed. Refresh before editing.':response.status===401?'Sign-in expired. Reload and sign in again.':'Unable to reach your Google workspace.');
+ if(!response.ok){
+  const {code}=await response.json().catch(()=>({}));
+  const message={cookie_unavailable:'Allow cookies for Invoice AI in this browser, then try again.',
+   challenge_expired:'This Google sign-in expired. Start a fresh sign-in below.',
+   token_rejected:'Google could not verify this sign-in. Choose your account again.',
+   provider_unavailable:'Google verification is temporarily unavailable. Try again shortly.',
+   storage_unavailable:'Unable to load your saved invoices. Try again shortly.'}[code];
+  throw Error(message||(response.status===409?'Invoice changed. Refresh before editing.':response.status===401?'Sign-in expired. Reload and sign in again.':'Unable to reach your Google workspace.'));
+ }
  return response.json();
 }
 export function googleRecords(user){
@@ -24,6 +32,7 @@ export function googleRecords(user){
 }
 export async function renderGoogle(container,onCredential){
  const {clientId,nonce}=await googleRequest('start');
+ await googleRequest('check',{nonce});
  await new Promise((resolve,reject)=>{
   const script=document.createElement('script');
   script.src='https://accounts.google.com/gsi/client';
@@ -40,6 +49,16 @@ export async function renderGoogle(container,onCredential){
   container.replaceChildren();
   googleId.renderButton(container,{theme:'outline',shape:'rectangular',size:'large',text:'continue_with',width});
  }
+ const observer=new ResizeObserver(draw);
  draw();
- new ResizeObserver(draw).observe(container);
+ observer.observe(container);
+ // Never reload the page or interrupt someone typing an email code.
+ setTimeout(()=>{
+  observer.disconnect();
+  const button=document.createElement('button');
+  button.type='button';button.className='secondary';
+  button.textContent='Restart Google sign-in';
+  button.onclick=()=>location.reload();
+  container.replaceChildren(button);
+ }, 900000);
 }

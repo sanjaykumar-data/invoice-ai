@@ -23,6 +23,8 @@ with sync_playwright() as pw:
    if name=='google':
     body=r.request.post_data_json
     action=body['action']
+    if action=='login' and state.pop('expired',False):
+     return r.fulfill(status=401,json={'code':'challenge_expired'})
     if action=='login': state['user']={'id':'g','email':'test@example.org'}
     if action=='logout': state['user']=None
     if action=='list':return r.fulfill(json=state['rows'])
@@ -56,6 +58,10 @@ with sync_playwright() as pw:
   p.press('#otp-code','Enter')
   p.wait_for_selector('.stats')
   p.click('#lock')
+  state['expired']=True
+  p.click('#mock')
+  p.get_by_text('This Google sign-in expired.',exact=False).wait_for()
+  p.click('#restart-google')
   p.click('#mock')
   p.wait_for_selector('.stats')
   p.reload()
