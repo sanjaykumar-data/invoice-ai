@@ -147,8 +147,16 @@ $('#lock').onclick=async()=>{await saveQueue.catch(()=>{});if(writing)return;
  const remote=db;db=null;account=null;session++;key=null;salt=null;rows=[];draft=blank();raw='';chat=[];content.replaceChildren();notify('');$('.aside-bottom').textContent='';if(!remote){resetEmail();showVault();return}
  loading('Signing out…');retry.textContent='Retry sign-out';
  retry.onclick=async()=>{retry.hidden=true;try{const result=googleUser?await googleRequest('logout'):await client.auth.signOut();if(result.error)throw result.error;location.replace(location.origin+'/')}catch{stalled('Sign-out failed. Reconnect and retry before leaving this device.')}};await retry.onclick()};
-$('#theme').onclick=()=>{document.body.classList.toggle('dark');try{localStorage.setItem('invoice-ai-theme',document.body.classList.contains('dark')?'dark':'light')}catch{notify('Theme changed for this visit only.')}};
-document.body.classList.toggle('dark',stored('invoice-ai-theme')!=='light');
+function syncTheme(){
+ const dark=document.body.classList.contains('dark');
+ const label=dark?'Switch to light mode':'Switch to dark mode';
+ $('#theme').title=label;
+ $('#theme').setAttribute('aria-label',label);
+ $('#theme').textContent=dark?'☀':'☾';
+ document.querySelector('meta[name="theme-color"]').content=dark?'#080808':'#f5f5f5';
+}
+$('#theme').onclick=()=>{document.body.classList.toggle('dark');syncTheme();try{localStorage.setItem('invoice-ai-theme',document.body.classList.contains('dark')?'dark':'light')}catch{notify('Theme changed for this visit only.')}};
+document.body.classList.toggle('dark',stored('invoice-ai-theme')!=='light');syncTheme();
 document.addEventListener('click',e=>{const nav=e.target.closest('[data-page]');if(nav&&key&&!writing){if(nav.dataset.page==='scan'&&(nav.closest('header')||nav.closest('#content'))&&(draft.id||raw||draft.items.length||Object.keys(fields).some(k=>draft[k]))){if(!confirm('Start a new invoice and discard this draft?'))return;draft=blank();raw=''}page=nav.dataset.page;notify('');render()}});
 function go(p){page=p;render();window.scrollTo(0,0)}
 const button=(txt,attrs='',cls='secondary')=>'<button class="'+cls+'" '+attrs+'>'+txt+'</button>';

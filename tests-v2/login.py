@@ -61,6 +61,13 @@ with sync_playwright() as pw:
   p.reload()
   p.wait_for_selector('.stats')
   assert not p.evaluate("views.includes('login')")
+  p.click('#theme')
+  assert p.get_attribute('#theme','aria-label')=='Switch to dark mode'
+  p.reload()
+  p.wait_for_selector('.stats')
+  assert not p.evaluate("document.body.classList.contains('dark')")
+  p.click('#theme')
+  assert p.get_attribute('#theme','aria-label')=='Switch to light mode'
   for page in ['invoices','assistant','analytics','audit','settings','scan']:
    p.click('nav [data-page='+page+']')
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),(width,page)

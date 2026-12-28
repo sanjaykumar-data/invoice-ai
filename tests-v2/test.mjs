@@ -15,3 +15,12 @@ import {pdfText} from '../web-v2/ocr.mjs';
 assert.equal(pdfText(['Supplier:','Ink','Total:','100'].map((str,i)=>({str,transform:[1,0,0,1,(i%2)*55,40-Math.floor(i/2)*15],width:50,height:10}))), 'Supplier: Ink\nTotal: 100');
 assert.equal(extract('Invoice No: X-3   Invoice Date: 2026-01-02',model).date,'2026-01-02');
 assert.equal(extract('Previous balance: 1200\nAmount paid: 800',model).total,'');
+assert.equal(stats([{date:'14/07/2026',total:50,supplier:'constructor'}]).months['2026-07'],50);
+assert.equal(stats([{date:'31-02-2026',total:50}]).months.Undated,50);
+assert.ok(audit({...inv,supplier:' Fictional   Co '},[inv]).some(x=>x.includes('duplicate')));
+assert.equal(extract('Client GSTIN: 33ABCDE1234F1Z5',model).gstin,'');
+assert.equal(extract('Trading name: Example Store',model).supplier,'Example Store');
+assert.equal(extract('Merchant name_ Test Store',model).supplier,'Test Store');
+
+const issued=extract('Issued by: Metro Stationery\nDate issued: 12/04/2026\nBase amount: 100\nInvoice value: 118',model);
+assert.deepEqual([issued.supplier,issued.date,issued.subtotal,issued.total],['Metro Stationery','12/04/2026','100','118']);

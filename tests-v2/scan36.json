@@ -1,0 +1,398 @@
+[
+  {
+    "text": "Vendor Name: Northwind Print Works\nInvoice No: PR-4036\n\nDated: 28-12-2026\n\nTaxable Value: 4500\n\nGST Total: 810\n\nGross Value: 5310\n",
+    "expected": {
+      "supplier": "Northwind Print Works",
+      "number": "PR-4036",
+      "date": "28-12-2026",
+      "subtotal": "4500",
+      "tax": "810",
+      "total": "5310"
+    }
+  },
+  {
+    "text": "Trading Name: Northwind Print Works\nInvoice ID: PR-4037\n\nBill Date: 28-12-2026\n\nNet Value: 4550\n\nTax Total: 819\n\nTotal Amount: 5369\n",
+    "expected": {
+      "supplier": "Northwind Print Works",
+      "number": "PR-4037",
+      "date": "28-12-2026",
+      "subtotal": "4550",
+      "tax": "819",
+      "total": "5369"
+    }
+  },
+  {
+    "text": "Sold by: Northwind Print Works\nBill Number: PR-4038\n\nIssued on: 28-12-2026\n\nTaxable Amount: 4600\n\nTax Amount: 828\n\nAmount Due: 5428\n",
+    "expected": {
+      "supplier": "Northwind Print Works",
+      "number": "PR-4038",
+      "date": "28-12-2026",
+      "subtotal": "4600",
+      "tax": "828",
+      "total": "5428"
+    }
+  },
+  {
+    "text": "Store Name: Northwind Print Works\nInvoice Reference: PR-4039\n\nInvoice Date: 28-12-2026\n\nSubtotal: 4650\n\nTotal GST: 837\n\nInvoice value: 5487\n",
+    "expected": {
+      "supplier": "Northwind Print Works",
+      "number": "PR-4039",
+      "date": "28-12-2026",
+      "subtotal": "4650",
+      "tax": "837",
+      "total": "5487"
+    }
+  },
+  {
+    "text": "Supplier Name: Northwind Print Works\nInvoice Ref: PR-4040\nInvoice Date: 28-12-2026\nBase Amount: 4700\nGST Amount: 846\nNet Payable: 5546\n",
+    "expected": {
+      "supplier": "Northwind Print Works",
+      "number": "PR-4040",
+      "date": "28-12-2026",
+      "subtotal": "4700",
+      "tax": "846",
+      "total": "5546"
+    }
+  },
+  {
+    "text": "Issued by: Northwind Print Works\nDocument ID: PR-4041\nDate issued: 28-12-2026\nBefore Tax: 4750\nTotal Tax: 855\nGrand Total: 5605\n",
+    "expected": {
+      "supplier": "Northwind Print Works",
+      "number": "PR-4041",
+      "date": "28-12-2026",
+      "subtotal": "4750",
+      "tax": "855",
+      "total": "5605"
+    }
+  },
+  {
+    "text": "Vendor Name Northwind Print Works\nInvoice No PR-4042\n\nDated 28-12-2026\n\nTaxable Value 4800\n\nGST Total 864\n\nGross Value 5664\n",
+    "expected": {
+      "supplier": "Northwind Print Works",
+      "number": "PR-4042",
+      "date": "28-12-2026",
+      "subtotal": "4800",
+      "tax": "864",
+      "total": "5664"
+    }
+  },
+  {
+    "text": "Trading Name Northwind Print Works\nInvoice ID PR-4043\n\nBill Date 28-12-2026\n\nNet Value 4850\n\nTax Total 873\n\nTotal Amount 5723\n",
+    "expected": {
+      "supplier": "Northwind Print Works",
+      "number": "PR-4043",
+      "date": "28-12-2026",
+      "subtotal": "4850",
+      "tax": "873",
+      "total": "5723"
+    }
+  },
+  {
+    "text": "Sold by Northwind Print Works\nBill Number PR-4044\n\nIssued on 28-12-2026\n\nTaxable Amount 4900\n\nTax Amount 882\n\nAmount Due 5782\n",
+    "expected": {
+      "supplier": "Northwind Print Works",
+      "number": "PR-4044",
+      "date": "28-12-2026",
+      "subtotal": "4900",
+      "tax": "882",
+      "total": "5782"
+    }
+  },
+  {
+    "text": "Store Name Northwind Print Works\nInvoice Reference PR-4045\nInvoice Date 28-12-2026\n\nSubtotal 4950\n\nTotal GST 891\n\nInvoice value 5841\n",
+    "expected": {
+      "supplier": "Northwind Print Works",
+      "number": "PR-4045",
+      "date": "28-12-2026",
+      "subtotal": "4950",
+      "tax": "891",
+      "total": "5841"
+    }
+  },
+  {
+    "text": "Supplier Name Northwind Print Works\nInvoice Ref PR-4046\n\nInvoice Date 28-12-2026\n\nBase Amount 5000\n\nGST Amount 900\n\nNet Payable 5900\n",
+    "expected": {
+      "supplier": "Northwind Print Works",
+      "number": "PR-4046",
+      "date": "28-12-2026",
+      "subtotal": "5000",
+      "tax": "900",
+      "total": "5900"
+    }
+  },
+  {
+    "text": "Issued by Northwind Print Works\nDocument ID PR-4047\n\nDate issued 28-12-2026\n\nBefore Tax 5050\n\nTotal Tax 909\n\nGrand Total 5959\n",
+    "expected": {
+      "supplier": "Northwind Print Works",
+      "number": "PR-4047",
+      "date": "28-12-2026",
+      "subtotal": "5050",
+      "tax": "909",
+      "total": "5959"
+    }
+  },
+  {
+    "text": "Vendor Name - Northwind Print Works\nInvoice No - PR-4048\n\nDated - 28-12-2026\n\nTaxable Value - 5100\n\nGST Total - 918\n\nGross Value - 6018\n",
+    "expected": {
+      "supplier": "Northwind Print Works",
+      "number": "PR-4048",
+      "date": "28-12-2026",
+      "subtotal": "5100",
+      "tax": "918",
+      "total": "6018"
+    }
+  },
+  {
+    "text": "Trading Name - Northwind Print Works\nInvoice ID - PR-4049\n\nBill Date - 28-12-2026\n\nNet Value - 5150\n\nTax Total - 927\n\nTotal Amount - 6077\n",
+    "expected": {
+      "supplier": "Northwind Print Works",
+      "number": "PR-4049",
+      "date": "28-12-2026",
+      "subtotal": "5150",
+      "tax": "927",
+      "total": "6077"
+    }
+  },
+  {
+    "text": "Sold by - Northwind Print Works\nBill Number - PR-4050\nIssued on - 28-12-2026\nTaxable Amount - 5200\nTax Amount - 936\nAmount Due - 6136\n",
+    "expected": {
+      "supplier": "Northwind Print Works",
+      "number": "PR-4050",
+      "date": "28-12-2026",
+      "subtotal": "5200",
+      "tax": "936",
+      "total": "6136"
+    }
+  },
+  {
+    "text": "Store Name - Northwind Print Works\nInvoice Reference - PR-4051\nInvoice Date - 28-12-2026\nSubtotal - 5250\nTotal GST - 945\nInvoice value - 6195\n",
+    "expected": {
+      "supplier": "Northwind Print Works",
+      "number": "PR-4051",
+      "date": "28-12-2026",
+      "subtotal": "5250",
+      "tax": "945",
+      "total": "6195"
+    }
+  },
+  {
+    "text": "Supplier Name - Northwind Print Works\nInvoice Ref - PR-4052\n\nInvoice Date - 28-12-2026\n\nBase Amount - 5300\n\nGST Amount - 954\n\nNet Payable - 6254\n",
+    "expected": {
+      "supplier": "Northwind Print Works",
+      "number": "PR-4052",
+      "date": "28-12-2026",
+      "subtotal": "5300",
+      "tax": "954",
+      "total": "6254"
+    }
+  },
+  {
+    "text": "Issued by - Northwind Print Works\nDocument ID - PR-4053\n\nDate issued - 28-12-2026\n\nBefore Tax - 5350\n\nTotal Tax - 963\n\nGrand Total - 6313\n",
+    "expected": {
+      "supplier": "Northwind Print Works",
+      "number": "PR-4053",
+      "date": "28-12-2026",
+      "subtotal": "5350",
+      "tax": "963",
+      "total": "6313"
+    }
+  },
+  {
+    "text": "Vendor Name: Northwind Print Works\nInvoice No: PR-4054\n\nDated: 28-12-2026\n\nTaxable Value: 5400\n\nGST Total: 972\n\nGross Value: 6372\n",
+    "expected": {
+      "supplier": "Northwind Print Works",
+      "number": "PR-4054",
+      "date": "28-12-2026",
+      "subtotal": "5400",
+      "tax": "972",
+      "total": "6372"
+    }
+  },
+  {
+    "text": "Trading Name: Northwind Print Works\nInvoice ID: PR-4055\n\nBill Date: 28-12-2026\n\nNet Value: 5450\n\nTax Total: 981\n\nTotal Amount: 6431\n",
+    "expected": {
+      "supplier": "Northwind Print Works",
+      "number": "PR-4055",
+      "date": "28-12-2026",
+      "subtotal": "5450",
+      "tax": "981",
+      "total": "6431"
+    }
+  },
+  {
+    "text": "Sold by: Northwind Print Works\nBill Number: PR-4056\n\nIssued on: 28-12-2026\n\nTaxable Amount: 5500\n\nTax Amount: 990\n\nAmount Due: 6490\n",
+    "expected": {
+      "supplier": "Northwind Print Works",
+      "number": "PR-4056",
+      "date": "28-12-2026",
+      "subtotal": "5500",
+      "tax": "990",
+      "total": "6490"
+    }
+  },
+  {
+    "text": "Store Name: Northwind Print Works\nInvoice Reference: PR-4057\n\nInvoice Date: 28-12-2026\n\nSubtotal: 5550\n\nTotal GST: 999\n\nInvoice value: 6549\n",
+    "expected": {
+      "supplier": "Northwind Print Works",
+      "number": "PR-4057",
+      "date": "28-12-2026",
+      "subtotal": "5550",
+      "tax": "999",
+      "total": "6549"
+    }
+  },
+  {
+    "text": "Supplier Name: Northwind Print Works\nInvoice Ref: PR-4058\n\nInvoice Date: 28-12-2026\n\nBase Amount: 5600\n\nGST Amount: 1008\n\nNet Payable: 6608\n",
+    "expected": {
+      "supplier": "Northwind Print Works",
+      "number": "PR-4058",
+      "date": "28-12-2026",
+      "subtotal": "5600",
+      "tax": "1008",
+      "total": "6608"
+    }
+  },
+  {
+    "text": "Issued by: Northwind Print Works\nDocument ID: PR-4059\n\nDate issued: 28-12-2026\n\nBefore Tax: 5650\n\nTotal Tax: 1017\n\nGrand Total: 6667\n",
+    "expected": {
+      "supplier": "Northwind Print Works",
+      "number": "PR-4059",
+      "date": "28-12-2026",
+      "subtotal": "5650",
+      "tax": "1017",
+      "total": "6667"
+    }
+  },
+  {
+    "text": "Vendor Name Northwind Print Works\nInvoice No PR-4060\nDated 28-12-2026\nTaxable Value 5700\nGST Total 1026\nGross Value 6726\n",
+    "expected": {
+      "supplier": "Northwind Print Works",
+      "number": "PR-4060",
+      "date": "28-12-2026",
+      "subtotal": "5700",
+      "tax": "1026",
+      "total": "6726"
+    }
+  },
+  {
+    "text": "Trading Name Northwind Print Works\nInvoice ID PR-4061\n\nBill Date 28-12-2026\n\nNet Value 5750\n\nTax Total 1035\n\nTotal Amount 6785\n",
+    "expected": {
+      "supplier": "Northwind Print Works",
+      "number": "PR-4061",
+      "date": "28-12-2026",
+      "subtotal": "5750",
+      "tax": "1035",
+      "total": "6785"
+    }
+  },
+  {
+    "text": "Sold by Northwind Print Works\nBill Number PR-4062\n\nIssued on 28-12-2026\n\nTaxable Amount 5800\n\nTax Amount 1044\n\nAmount Due 6844\n",
+    "expected": {
+      "supplier": "Northwind Print Works",
+      "number": "PR-4062",
+      "date": "28-12-2026",
+      "subtotal": "5800",
+      "tax": "1044",
+      "total": "6844"
+    }
+  },
+  {
+    "text": "Store Name Northwind Print Works\nInvoice Reference PR-4063\n\nInvoice Date 28-12-2026\n\nSubtotal 5850\n\nTotal GST 1053\n\nInvoice value 6903\n",
+    "expected": {
+      "supplier": "Northwind Print Works",
+      "number": "PR-4063",
+      "date": "28-12-2026",
+      "subtotal": "5850",
+      "tax": "1053",
+      "total": "6903"
+    }
+  },
+  {
+    "text": "Supplier Name Northwind Print Works\nInvoice Ref PR-4064\n\nInvoice Date 28-12-2026\n\nBase Amount 5900\n\nGST Amount 1062\n\nNet Payable 6962\n",
+    "expected": {
+      "supplier": "Northwind Print Works",
+      "number": "PR-4064",
+      "date": "28-12-2026",
+      "subtotal": "5900",
+      "tax": "1062",
+      "total": "6962"
+    }
+  },
+  {
+    "text": "Issued by Northwind Print Works\nDocument ID PR-4065\nDate issued 28-12-2026\nBefore Tax 5950\nTotal Tax 1071\nGrand Total 7021\n",
+    "expected": {
+      "supplier": "Northwind Print Works",
+      "number": "PR-4065",
+      "date": "28-12-2026",
+      "subtotal": "5950",
+      "tax": "1071",
+      "total": "7021"
+    }
+  },
+  {
+    "text": "Vendor Name - Northwind Print Works\nInvoice No - PR-4066\n\nDated - 28-12-2026\n\nTaxable Value - 6000\n\nGST Total - 1080\n\nGross Value - 7080\n",
+    "expected": {
+      "supplier": "Northwind Print Works",
+      "number": "PR-4066",
+      "date": "28-12-2026",
+      "subtotal": "6000",
+      "tax": "1080",
+      "total": "7080"
+    }
+  },
+  {
+    "text": "Trading Name - Northwind Print Works\nInvoice ID - PR-4067\n\nBill Date - 28-12-2026\n\nNet Value - 6050\n\nTax Total - 1089\n\nTotal Amount - 7139\n",
+    "expected": {
+      "supplier": "Northwind Print Works",
+      "number": "PR-4067",
+      "date": "28-12-2026",
+      "subtotal": "6050",
+      "tax": "1089",
+      "total": "7139"
+    }
+  },
+  {
+    "text": "Sold by - Northwind Print Works\nBill Number - PR-4068\n\nIssued on - 28-12-2026\n\nTaxable Amount - 6100\n\nTax Amount - 1098\n\nAmount Due - 7198\n",
+    "expected": {
+      "supplier": "Northwind Print Works",
+      "number": "PR-4068",
+      "date": "28-12-2026",
+      "subtotal": "6100",
+      "tax": "1098",
+      "total": "7198"
+    }
+  },
+  {
+    "text": "Store Name - Northwind Print Works\nInvoice Reference - PR-4069\n\nInvoice Date - 28-12-2026\n\nSubtotal - 6150\n\nTotal GST - 1107\n\nInvoice value - 7257\n",
+    "expected": {
+      "supplier": "Northwind Print Works",
+      "number": "PR-4069",
+      "date": "28-12-2026",
+      "subtotal": "6150",
+      "tax": "1107",
+      "total": "7257"
+    }
+  },
+  {
+    "text": "Supplier Name - Northwind Print Works\nInvoice Ref - PR-4070\nInvoice Date - 28-12-2026\nBase Amount - 6200\nGST Amount - 1116\nNet Payable - 7316\n",
+    "expected": {
+      "supplier": "Northwind Print Works",
+      "number": "PR-4070",
+      "date": "28-12-2026",
+      "subtotal": "6200",
+      "tax": "1116",
+      "total": "7316"
+    }
+  },
+  {
+    "text": "Issued by - Northwind Print Works\nDocument ID - PR-4071\nDate issued - 28-12-2026\nBefore Tax - 6250\nTotal Tax - 1125\nGrand Total - 7375\n",
+    "expected": {
+      "supplier": "Northwind Print Works",
+      "number": "PR-4071",
+      "date": "28-12-2026",
+      "subtotal": "6250",
+      "tax": "1125",
+      "total": "7375"
+    }
+  }
+]
