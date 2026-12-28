@@ -22,18 +22,24 @@ export function googleRecords(user){
   }
  };
 }
-export async function renderGoogle(container,report){
+export async function renderGoogle(container,onCredential){
  const {clientId,nonce}=await googleRequest('start');
- const script=document.createElement('script');
- script.src='https://accounts.google.com/gsi/client';
- script.onerror=()=>report('Google could not load. You can use an email code instead.');
- script.onload=()=>{
-  const googleId=window.google.accounts.id;
-  googleId.initialize({client_id:clientId,nonce,auto_select:false,callback:async({credential})=>{
-   try{report('Checking your Google account…');await googleRequest('login',{credential});location.replace('/')}
-   catch{report('Google sign-in failed. Reload this page and try again.')}
-  }});
-  googleId.renderButton(container,{theme:'outline',shape:'rectangular',size:'large',text:'continue_with',width:Math.min(360,container.clientWidth)});
- };
- document.head.append(script);
+ await new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src='https://accounts.google.com/gsi/client';
+  script.onerror=reject;script.onload=resolve;
+  document.head.append(script);
+ });
+ const googleId=window.google.accounts.id;
+ googleId.initialize({client_id:clientId,nonce,auto_select:false,callback:({credential})=>onCredential(credential)});
+ let width=0;
+ function draw(){
+  const next=Math.min(360,container.clientWidth);
+  if(!next||width===next)return;
+  width=next;
+  container.replaceChildren();
+  googleId.renderButton(container,{theme:'outline',shape:'rectangular',size:'large',text:'continue_with',width});
+ }
+ draw();
+ new ResizeObserver(draw).observe(container);
 }

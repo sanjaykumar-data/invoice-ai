@@ -71,3 +71,25 @@ nav button{min-height:42px}
 input,select,textarea,#vault input{font-size:16px}
 }
 input.missing{border:1px dashed var(--ink);background:var(--soft)}
+
+/* Keep account content out of the first paint and signed-out layout. */
+html{background:#080808}
+#startup,.checking main,.checking aside,body:has(#vault[open]) main,body:has(#vault[open]) aside{display:none}
+.checking #startup{position:fixed;inset:0;display:grid;place-content:center;text-align:center;gap:14px;background:#080808;color:#eee;padding:24px}
+#startup strong{font-size:26px;letter-spacing:-1px}
+#startup span{color:#bbb}
+#vault[open]{overflow:auto;overscroll-behavior:contain;align-items:stretch;outline:none}
+.gate{grid-template-columns:repeat(2,minmax(0,1fr))}
+#unlock-form{grid-template-columns:minmax(0,1fr)}
+#google{height:40px;line-height:40px;text-align:center;color:#bbb;font-size:13px}
+#google>div{line-height:normal}
+#vault button:disabled{cursor:wait;opacity:.65}
+@media(max-width:800px){
+ .gate{grid-template-columns:minmax(0,1fr)}
+ #vault input{font-size:16px}
+}
+@media(max-height:530px) and (max-width:800px){
+ .cover{height:auto;min-height:0;padding:12px 20px}
+ #unlock-form{padding-top:10px}
+}
+#vault-title:focus{outline:none}

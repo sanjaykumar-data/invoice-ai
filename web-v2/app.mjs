@@ -29,31 +29,78 @@ async function save(row,remove=false){
  await saveQueue;
 }
 const authError=message=>$('#vault-error').textContent=message;
+function stored(name){
+ try{return localStorage.getItem(name)}catch{return null}
+}
 function showVault(){
- $('#password').value='';authError('');
- $('#local').inert=!client;$('#local').hidden=!localStorage.getItem(store);
+ $('#password').value='';
+ $('#local').inert=!client;$('#local').hidden=!stored(store);
  if(!vault.open)vault.showModal();
 }
 let googleUser=false;
+const startup=$('#startup'), retry=$('#startup button');
+retry.onclick=()=>location.reload();
+let signing=false;
+function loading(message){
+ document.body.classList.add('checking');
+ startup.querySelector('span').textContent=message;
+ retry.hidden=true;
+ if(vault.open)vault.close();
+}
+function stalled(message){
+ loading(message);
+ retry.hidden=false;
+}
+async function openWorkspace(user,isGoogle){
+ const remote=isGoogle?googleRecords(user):records(client,user.id);
+ const fetched=await remote.list();
+ rows=fetched;db=remote;account=user;googleUser=isGoogle;
+ key='cloud';session++;go('overview');
+ document.body.classList.remove('checking');
+}
 async function connect(){
+ let user;
  try{
   const identity=await googleRequest('session').catch(()=>null);
-  if(identity?.user){
-   const remote=googleRecords(identity.user);
-   rows=await remote.list();db=remote;account=identity.user;googleUser=true;
-   key='cloud';session++;vault.close();go('overview');return;
-  }
+  user=identity?.user;
+  if(user)return await openWorkspace(user,true);
   client=(await import('./cloud.mjs')).client;
   const {data,error}=await client.auth.getSession();
   if(error)throw error;
-  if(!data?.user)return;
-  if(!data.user.emailVerified)throw Error('Email verification required');const remote=records(client,data.user.id);
-  const fetched=await remote.list();
-  account=data.user;db=remote;key='cloud';session++;
-  rows=fetched;vault.close();go('overview');
+  if(data?.user?.emailVerified){
+   user=data.user;
+   return await openWorkspace(user,false);
+  }
  }catch{
-  authError('Cloud session unavailable. Retry sign-in or reload the page.');
- }finally{submitEmail.disabled=false;$('#local').inert=false;if(!key)renderGoogle($('#google'),authError).catch(()=>authError('Google unavailable. Please use email.'))}
+  if(user){stalled('Could not load your invoices. Check your connection.');return}
+  authError('Could not check your session. Check your connection or sign in again.');
+ }
+ showVault();
+ document.body.classList.remove('checking');
+ submitEmail.disabled=false;$('#local').inert=false;
+ const google=$('#google');
+ renderGoogle(google,async credential=>{
+  if(signing||key)return;
+  setSigning(true);
+  authError('Checking your Google account…');
+  try{
+   const result=await googleRequest('login',{credential});
+   loading('Opening workspace…');
+   await openWorkspace(result.user,true);
+  }catch{
+   if(vault.open)authError('Google sign-in failed. Reload this page and try again.');
+   else stalled('Signed in. Reconnect to load your invoices.');
+  }finally{setSigning(false)}
+ }).catch(()=>{google.textContent='Google sign-in unavailable. Reload to retry.'});
+}
+function setSigning(active){
+ signing=active;
+ submitEmail.disabled=active;
+ $('#different').disabled=active;
+ $('#google').inert=active;
+ $('#local').inert=active;
+ mail.readOnly=active||!code.hidden;
+ code.readOnly=active;
 }
 const mail=$('#account-email'), code=$('#otp-code'),submitEmail=$('#email-continue');
 function resetEmail(){
@@ -65,39 +112,44 @@ $('#different').onclick=resetEmail;
 submitEmail.onclick=async()=>{
  if(!mail.reportValidity())return;
  if(!code.hidden&&!code.value.trim()){code.focus();return}
- submitEmail.disabled=true;$('#local').inert=true;authError('');
+ if(signing||key)return;setSigning(true);authError('');
  try{
   if(!client)client=(await import('./cloud.mjs')).client;
   const email=mail.value.trim();
   if(code.hidden){
    const {error}=await client.auth.emailOtp.sendVerificationOtp({email,type:'sign-in'});
    if(error)throw error;
-   code.hidden=false;mail.readOnly=true;$('#different').hidden=false;
+   code.hidden=false;code.readOnly=false;mail.readOnly=true;$('#different').hidden=false;
    submitEmail.textContent='Verify and sign in';code.focus();
    authError('Check your inbox for the code. Check spam if needed.');
   }else{
    const {error}=await client.auth.signIn.emailOtp({email,otp:code.value.trim()});
    if(error)throw error;
-   code.value='';location.replace(location.origin+'/');
+   code.value='';loading('Opening workspace…');
+   const {data}=await client.auth.getSession();
+   if(!data?.user?.emailVerified)throw Error();
+   await openWorkspace(data.user,false);
   }
- }catch(err){authError(code.hidden?'Unable to send a code. Please retry later.':'Could not verify this code. Request a new one or try again.')}
- finally{submitEmail.disabled=false;$('#local').inert=false}
+ }catch(err){if(!vault.open){stalled('Reconnect to load your workspace.');return}authError(code.hidden?'Unable to send a code. Please retry later.':'Could not verify this code. Request a new one or try again.')}
+ finally{setSigning(false)}
 };
 for(const el of [mail,code])el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();submitEmail.click()}};
 
 $('#refresh').onclick=async()=>{
  if(!db||writing)return;
- const remote=db;
- try{const result=await remote.list();if(remote!==db||writing)return;rows=result;render();notify('Invoices refreshed.')}
+ const remote=db,previous=rows;
+ try{const result=await remote.list();if(remote!==db||writing||previous!==rows)return;rows=result;render();notify('Invoices refreshed.')}
  catch{notify('Could not refresh invoices. Check your connection.')}
 };
 vault.addEventListener('cancel',e=>e.preventDefault());
-$('#unlock-form').addEventListener('submit',async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;try{const p=$('#password').value,existing=localStorage.getItem(store);if(!existing||db||!$('#password').value)return;if(existing){const v=JSON.parse(existing);const s=unb64(v.salt),k=await derive(p,s);const data=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(v.iv)},k,unb64(v.cipher))));if(!Array.isArray(data))throw Error();salt=s;key=k;rows=data}session++;$('#password').value='';vault.close();render()}catch{key=null;$('#vault-error').textContent='Could not unlock or create workspace. Check the passphrase and browser storage.'}finally{btn.disabled=false}});
+$('#unlock-form').addEventListener('submit',async e=>{e.preventDefault();const btn=e.submitter;if(!btn||signing||key)return;setSigning(true);btn.disabled=true;try{const p=$('#password').value,existing=localStorage.getItem(store);if(!existing||db||!$('#password').value)return;if(existing){const v=JSON.parse(existing);const s=unb64(v.salt),k=await derive(p,s);const data=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(v.iv)},k,unb64(v.cipher))));if(!Array.isArray(data))throw Error();salt=s;key=k;rows=data}session++;$('#password').value='';vault.close();render()}catch{key=null;$('#vault-error').textContent='Could not unlock or create workspace. Check the passphrase and browser storage.'}finally{btn.disabled=false;setSigning(false)}});
 $('#lock').onclick=async()=>{await saveQueue.catch(()=>{});if(writing)return;
- const remote=db;db=null;account=null;session++;key=null;salt=null;rows=[];draft=blank();raw='';chat=[];content.replaceChildren();notify('');showVault();if(remote){try{const result=googleUser?await googleRequest('logout'):await client.auth.signOut();if(result.error)throw result.error;location.replace(location.origin+'/')}catch{authError('Sign-out failed. Reconnect and retry before leaving this device.')}}};
-$('#theme').onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('invoice-ai-theme',document.body.classList.contains('dark')?'dark':'light')};
-document.body.classList.toggle('dark',localStorage.getItem('invoice-ai-theme')!=='light');
-document.addEventListener('click',e=>{const nav=e.target.closest('[data-page]');if(nav&&key&&!writing){if(nav.dataset.page==='scan'&&nav.closest('header')&&draft.id){draft=blank();raw=''}page=nav.dataset.page;notify('');render()}});
+ const remote=db;db=null;account=null;session++;key=null;salt=null;rows=[];draft=blank();raw='';chat=[];content.replaceChildren();notify('');$('.aside-bottom').textContent='';if(!remote){resetEmail();showVault();return}
+ loading('Signing out…');retry.textContent='Retry sign-out';
+ retry.onclick=async()=>{retry.hidden=true;try{const result=googleUser?await googleRequest('logout'):await client.auth.signOut();if(result.error)throw result.error;location.replace(location.origin+'/')}catch{stalled('Sign-out failed. Reconnect and retry before leaving this device.')}};await retry.onclick()};
+$('#theme').onclick=()=>{document.body.classList.toggle('dark');try{localStorage.setItem('invoice-ai-theme',document.body.classList.contains('dark')?'dark':'light')}catch{notify('Theme changed for this visit only.')}};
+document.body.classList.toggle('dark',stored('invoice-ai-theme')!=='light');
+document.addEventListener('click',e=>{const nav=e.target.closest('[data-page]');if(nav&&key&&!writing){if(nav.dataset.page==='scan'&&(nav.closest('header')||nav.closest('#content'))&&(draft.id||raw||draft.items.length||Object.keys(fields).some(k=>draft[k]))){if(!confirm('Start a new invoice and discard this draft?'))return;draft=blank();raw=''}page=nav.dataset.page;notify('');render()}});
 function go(p){page=p;render();window.scrollTo(0,0)}
 const button=(txt,attrs='',cls='secondary')=>'<button class="'+cls+'" '+attrs+'>'+txt+'</button>';
 const empty=(title,sub)=>'<div class="empty"><strong>'+esc(title)+'</strong>'+esc(sub)+'</div>';
@@ -126,13 +178,13 @@ function bindScan(){
    }
   }catch{panel.textContent='History unavailable. Refresh and try again.'}
  };
- const update=()=>{$('#warnings').innerHTML=audit(draft,rows).map(w=>'<div class="alert">'+esc(w)+'</div>').join('')||'<p class="muted">No issues found by the current checks.</p>'};$('#raw').oninput=e=>raw=e.target.value;$('#invoice-form').oninput=e=>{const d=e.target.dataset;if(d.field){draft[d.field]=e.target.value;if(e.target.value)e.target.classList.remove('missing')}if(d.item!==undefined)draft.items[+d.item][d.key]=e.target.value;update()};$('#add-item').onclick=()=>{draft.items.push({name:'',qty:'',rate:'',amount:'',hsn:''});render()};content.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{draft.items.splice(+b.dataset.remove,1);render()});$('#clear-draft').onclick=()=>{draft=blank();raw='';render()};$('#print').onclick=()=>window.print();$('#invoice-form').onsubmit=async e=>{e.preventDefault();if(writing)return;if(!draft.number.trim()||!draft.supplier.trim()||num(draft.total)===null||num(draft.total)<0){notify('Enter supplier, invoice number and a valid total before saving.');return}const previous=rows;const item={...structuredClone(draft),id:draft.id||crypto.randomUUID()};rows=[...rows.filter(r=>r.id!==item.id),item];try{await save(item);draft=blank();raw='';go('invoices');notify(db?'Invoice saved to your account.':'Invoice saved on this device.')}catch(err){rows=previous;notify('Invoice not saved. '+err.message)}};if($('#delete'))$('#delete').onclick=async()=>{if(writing)return;if(!confirm('Delete this invoice and its saved versions?'))return;const previous=rows;rows=rows.filter(r=>r.id!==draft.id);try{await save(draft,true);draft=blank();go('invoices');notify('Invoice deleted.')}catch(err){rows=previous;notify('Delete failed. '+err.message)}};$('#calculate').onclick=()=>{try{if($('#base').value===''||$('#rate').value==='')throw Error('Enter taxable value and rate');Object.assign(draft,gst(+$ ('#base').value,+$('#rate').value,$('#mode').value==='inter'));render();notify('GST calculation applied. Review the source invoice before saving.')}catch(e){notify(e.message)}};$('#extract').onclick=async()=>{const current=session;try{model??=await fetch('./model.json').then(r=>{if(!r.ok)throw Error('Model unavailable');return r.json()});if(current!==session||!key)return;if(!raw.trim()){notify('Paste invoice text first.');return}const result=extract(raw,model);
+ const update=()=>{$('#warnings').innerHTML=audit(draft,rows).map(w=>'<div class="alert">'+esc(w)+'</div>').join('')||'<p class="muted">No issues found by the current checks.</p>'};$('#raw').oninput=e=>raw=e.target.value;$('#invoice-form').oninput=e=>{const d=e.target.dataset;if(d.field){draft[d.field]=e.target.value;if(e.target.value)e.target.classList.remove('missing')}if(d.item!==undefined)draft.items[+d.item][d.key]=e.target.value;update()};$('#add-item').onclick=()=>{draft.items.push({name:'',qty:'',rate:'',amount:'',hsn:''});render()};content.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{draft.items.splice(+b.dataset.remove,1);render()});$('#clear-draft').onclick=()=>{draft=blank();raw='';render()};$('#print').onclick=()=>window.print();$('#invoice-form').onsubmit=async e=>{e.preventDefault();if(writing)return;if(!draft.number.trim()||!draft.supplier.trim()||num(draft.total)===null||num(draft.total)<0){notify('Enter supplier, invoice number and a valid total before saving.');return}const previous=rows;const item={...structuredClone(draft),id:draft.id||crypto.randomUUID()};rows=[...rows.filter(r=>r.id!==item.id),item];try{await save(item);draft=blank();raw='';go('invoices');notify(db?'Invoice saved to your account.':'Invoice saved on this device.')}catch(err){rows=previous;notify('Invoice not saved. '+err.message)}};if($('#delete'))$('#delete').onclick=async()=>{if(writing)return;if(!confirm('Delete this invoice and its saved versions?'))return;const previous=rows;rows=rows.filter(r=>r.id!==draft.id);try{await save(draft,true);draft=blank();raw='';go('invoices');notify('Invoice deleted.')}catch(err){rows=previous;notify('Delete failed. '+err.message)}};$('#calculate').onclick=()=>{try{if($('#base').value===''||$('#rate').value==='')throw Error('Enter taxable value and rate');Object.assign(draft,gst(+$ ('#base').value,+$('#rate').value,$('#mode').value==='inter'));render();notify('GST calculation applied. Review the source invoice before saving.')}catch(e){notify(e.message)}};$('#extract').onclick=async()=>{const current=session;try{model??=await fetch('./model.json').then(r=>{if(!r.ok)throw Error('Model unavailable');return r.json()});if(current!==session||!key)return;if(!raw.trim()){notify('Paste invoice text first.');return}const result=extract(raw,model);
  if((draft.items.length||Object.keys(fields).some(k=>draft[k]))&&!confirm('Replace the fields in this draft with the new extraction?'))return;
  draft={...result,status:draft.status,id:draft.id,revision:draft.revision};render();notify('Extracted '+Object.keys(fields).filter(k=>draft[k]).length+' of '+Object.keys(fields).length+' fields. Check totals and highlighted fields before saving.')}catch(e){notify('Extraction unavailable: '+e.message)}};for(const id of ['file','camera'])$('#'+id).onchange=e=>{const f=e.target.files[0];if(f)recognize(f)};const drop=$('#drop');drop.ondragover=e=>e.preventDefault();drop.ondrop=e=>{e.preventDefault();if(e.dataTransfer.files[0])recognize(e.dataTransfer.files[0])}}
 let ocrLib;
 function loadOCR(){return ocrLib??=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='/ocr/tesseract.min.js';s.onload=()=>resolve(window.Tesseract);s.onerror=()=>{ocrLib=null;reject(Error('OCR library could not load'))};document.head.append(s)})}
-async function recognize(file){if(busy)return;if(file.size>12*1024*1024){notify('File exceeds 12 MB.');return}busy=true;const current=session;const status=s=>{if(current===session&&$('#ocr-status'))$('#ocr-status').textContent=s};let worker;try{status('Reading document…');let text='';const recognizeImage=async img=>{if(!worker){const T=await loadOCR();worker=await T.createWorker('eng',1,{workerPath:location.origin+'/ocr/worker.min.js',corePath:location.origin+'/ocr',langPath:location.origin+'/ocr',logger:m=>status('OCR: '+m.status+' '+Math.round((m.progress||0)*100)+'%')})}return readPage(worker,img)};if(file.type==='text/plain'||/\.txt$/i.test(file.name))text=await file.text();else if(file.type==='application/pdf'||/\.pdf$/i.test(file.name)){const pdfjs=await import('/ocr/pdf.mjs');pdfjs.GlobalWorkerOptions.workerSrc='/ocr/pdf.worker.mjs';const doc=await pdfjs.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;try{if(doc.numPages>10)throw Error('PDF exceeds 10 pages');for(let i=1;i<=doc.numPages;i++){status('Reading PDF page '+i+' of '+doc.numPages);const p=await doc.getPage(i),t=await p.getTextContent();let part=pdfText(t.items);if(part.trim().length<25||(!/total|invoice|GST|amount/i.test(part)&&part.length<180)){const canvas=document.createElement('canvas'),v=p.getViewport({scale:1.7});if(v.width*v.height>20000000)throw Error('PDF page too large');canvas.width=v.width;canvas.height=v.height;await p.render({canvasContext:canvas.getContext('2d'),viewport:v}).promise;part=await recognizeImage(canvas)}text+=part+'\n'}}finally{await doc.destroy()}}else if(/^image\/(jpeg|png|webp)$/.test(file.type))text=await recognizeImage(file);else throw Error('Unsupported document type');if(current!==session||!key)return;if(!text.trim())throw Error('No readable text detected');
- raw=text;if(page==='scan'){
+async function recognize(file){if(busy)return;if(file.size>12*1024*1024){notify('File exceeds 12 MB.');return}busy=true;const current=session,original=draft;const status=s=>{if(current===session&&$('#ocr-status'))$('#ocr-status').textContent=s};let worker;try{status('Reading document…');let text='';const recognizeImage=async img=>{if(!worker){const T=await loadOCR();worker=await T.createWorker('eng',1,{workerPath:location.origin+'/ocr/worker.min.js',corePath:location.origin+'/ocr',langPath:location.origin+'/ocr',logger:m=>status('OCR: '+m.status+' '+Math.round((m.progress||0)*100)+'%')})}return readPage(worker,img)};if(file.type==='text/plain'||/\.txt$/i.test(file.name))text=await file.text();else if(file.type==='application/pdf'||/\.pdf$/i.test(file.name)){const pdfjs=await import('/ocr/pdf.mjs');pdfjs.GlobalWorkerOptions.workerSrc='/ocr/pdf.worker.mjs';const doc=await pdfjs.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;try{if(doc.numPages>10)throw Error('PDF exceeds 10 pages');for(let i=1;i<=doc.numPages;i++){status('Reading PDF page '+i+' of '+doc.numPages);const p=await doc.getPage(i),t=await p.getTextContent();let part=pdfText(t.items);if(part.trim().length<25||(!/total|invoice|GST|amount/i.test(part)&&part.length<180)){const canvas=document.createElement('canvas'),v=p.getViewport({scale:1.7});if(v.width*v.height>20000000)throw Error('PDF page too large');canvas.width=v.width;canvas.height=v.height;await p.render({canvasContext:canvas.getContext('2d'),viewport:v}).promise;part=await recognizeImage(canvas)}text+=part+'\n'}}finally{await doc.destroy()}}else if(/^image\/(jpeg|png|webp)$/.test(file.type))text=await recognizeImage(file);else throw Error('Unsupported document type');if(current!==session||!key)return;if(!text.trim())throw Error('No readable text detected');
+ if(draft!==original){notify('Draft changed. Import the document again.');return}raw=text;if(page==='scan'){
  const canAuto=!draft.id&&!draft.items.length&&!Object.keys(fields).some(k=>draft[k]);
  render();
  if(canAuto)$('#extract').click();
@@ -149,10 +201,10 @@ function audits(){const flagged=rows.flatMap(r=>audit(r,rows).map(w=>({r,w})));c
 function analytics(){const s=stats(rows);content.innerHTML='<div class="cols"><section class="card"><h2>Monthly spending</h2>'+bars(s.months)+'</section><section class="card"><h2>Supplier spending</h2>'+bars(s.suppliers)+'</section></div><section class="card"><h2>Compare supplier prices</h2><p class="muted">Compare recorded item unit prices, not live quotations.</p><input id="product" placeholder="Enter product description" class="spaced"><div id="comparison"></div></section>';$('#product').oninput=()=>{const q=$('#product').value.trim().toLowerCase();const list=rows.flatMap(r=>r.items.filter(i=>q&&i.name.toLowerCase().includes(q)&&num(i.rate)!==null).map(i=>[r.supplier,i.name,num(i.rate)])).sort((a,b)=>a[2]-b[2]);$('#comparison').innerHTML=list.length?'<div class="table-wrap"><table><tr><th>Supplier</th><th>Item</th><th>Unit price</th></tr>'+list.map(x=>'<tr><td>'+esc(x[0])+'</td><td>'+esc(x[1])+'</td><td>'+money(x[2])+'</td></tr>').join('')+'</table></div>':empty('No matching items','Search line-item descriptions.')}}
 function assistant(){content.innerHTML='<section class="card"><h2>Invoice assistant</h2><p class="muted">Local question answering from saved records. Ask about spend, payment status, invoice count, top supplier or audit flags.</p><div class="chat spaced">'+(chat.length?chat.map(m=>'<div class="message '+m.role+'">'+esc(m.text)+'</div>').join(''):empty('Ask about your invoices','Example: Who is my top supplier?'))+'</div><form id="ask" class="actions"><input id="question" required placeholder="Ask about your invoices" style="flex:1;min-width:160px"><button class="primary">Ask</button></form></section>';$('#ask').onsubmit=e=>{e.preventDefault();const q=$('#question').value.trim(),s=stats(rows),l=q.toLowerCase();let a='I can answer questions about total spend, outstanding amounts, paid amounts, invoice count, top supplier and audit flags.';if(/top|largest|highest/.test(l)&&/supplier|vendor/.test(l)){const top=Object.entries(s.suppliers).sort((a,b)=>b[1]-a[1])[0];a=top?top[0]+' leads with '+money(top[1])+'.':'No suppliers yet.'}else if(/unpaid|outstanding|due/.test(l))a='Outstanding recorded amount: '+money(s.due);else if(/paid/.test(l))a='Paid recorded amount: '+money(s.paid);else if(/spend|total amount/.test(l))a='Total recorded spend: '+money(s.total);else if(/count|how many/.test(l))a=rows.length+' saved invoices.';else if(/audit|flag|alert/.test(l))a=rows.reduce((n,r)=>n+audit(r,rows).length,0)+' validation flags.';chat.push({role:'user',text:q},{role:'answer',text:a});render()}}
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-function settings(){if(db){content.innerHTML='<section class="card"><h2>Cloud workspace</h2><p class="spaced">'+esc(account.email)+'</p><p>Saved invoices sync to this Google account. Use Refresh to load edits from other devices. Exported files contain unencrypted invoice details.</p><div class="actions spaced">'+button('Export all CSV','id="allcsv"')+'</div></section>';$('#allcsv').onclick=()=>download('invoices.csv',csv(rows),'text/csv');return}content.innerHTML='<section class="card"><h2>Private workspace</h2><p class="muted">Encrypted local storage uses AES-GCM and a passphrase-derived key. This is not a shared cloud account. Clearing browser data deletes local records; encrypted backups can be restored with the original passphrase.</p><div class="actions spaced">'+button('Download encrypted backup','id="backup"','primary')+'</div><label for="restore">Restore encrypted backup</label><input id="restore" type="file" accept="application/json,.json"><p class="muted spaced">Restore replaces the current workspace after you unlock the backup. Export your current backup first.</p></section><section class="card"><h2>Extraction model</h2><p id="bench" class="muted">Loading benchmark…</p></section>';$('#backup').onclick=()=>download('invoice-ai-encrypted-backup.json',localStorage.getItem(store),'application/json');$('#restore').onchange=async e=>{try{const f=e.target.files[0];if(!f||f.size>15*1024*1024)throw Error('Invalid backup');const v=JSON.parse(await f.text());if(v.v!==1||typeof v.cipher!=='string'||unb64(v.salt).length!==16||unb64(v.iv).length!==12)throw Error('Invalid backup format');const p=prompt('Enter the backup passphrase to verify it before replacement');if(p===null)return;const k=await derive(p,unb64(v.salt));const data=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(v.iv)},k,unb64(v.cipher))));if(!Array.isArray(data)||!data.every(r=>r&&Object.keys(fields).every(k=>typeof r[k]==='string')&&Array.isArray(r.items)&&typeof r.id==='string'))throw Error('Invalid backup records');if(!confirm('Replace this device’s workspace with the verified backup?'))return;await saveQueue;localStorage.setItem(store,JSON.stringify(v));$('#lock').click()}catch{notify('Backup was not restored. Check the file and passphrase.')}};fetch('./benchmark.json').then(r=>r.json()).then(b=>{if($('#bench'))$('#bench').textContent=Math.round(b.fieldAccuracy*100)+'% field match on '+b.testInvoices+' synthetic clean-text invoices. '+b.limitations}).catch(()=>{})}
+function settings(){if(db){content.innerHTML='<section class="card"><h2>Cloud workspace</h2><p class="spaced">'+esc(account.email)+'</p><p>Saved invoices sync to this '+(googleUser?'Google':'email')+' account. Use Refresh to load edits from other devices. Exported files contain unencrypted invoice details.</p><div class="actions spaced">'+button('Export all CSV','id="allcsv"')+'</div></section>';$('#allcsv').onclick=()=>download('invoices.csv',csv(rows),'text/csv');return}content.innerHTML='<section class="card"><h2>Private workspace</h2><p class="muted">Encrypted local storage uses AES-GCM and a passphrase-derived key. This is not a shared cloud account. Clearing browser data deletes local records; encrypted backups can be restored with the original passphrase.</p><div class="actions spaced">'+button('Download encrypted backup','id="backup"','primary')+'</div><label for="restore">Restore encrypted backup</label><input id="restore" type="file" accept="application/json,.json"><p class="muted spaced">Restore replaces the current workspace after you unlock the backup. Export your current backup first.</p></section><section class="card"><h2>Extraction model</h2><p id="bench" class="muted">Loading benchmark…</p></section>';$('#backup').onclick=()=>download('invoice-ai-encrypted-backup.json',localStorage.getItem(store),'application/json');$('#restore').onchange=async e=>{try{const f=e.target.files[0];if(!f||f.size>15*1024*1024)throw Error('Invalid backup');const v=JSON.parse(await f.text());if(v.v!==1||typeof v.cipher!=='string'||unb64(v.salt).length!==16||unb64(v.iv).length!==12)throw Error('Invalid backup format');const p=prompt('Enter the backup passphrase to verify it before replacement');if(p===null)return;const k=await derive(p,unb64(v.salt));const data=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(v.iv)},k,unb64(v.cipher))));if(!Array.isArray(data)||!data.every(r=>r&&Object.keys(fields).every(k=>typeof r[k]==='string')&&Array.isArray(r.items)&&typeof r.id==='string'))throw Error('Invalid backup records');if(!confirm('Replace this device’s workspace with the verified backup?'))return;await saveQueue;localStorage.setItem(store,JSON.stringify(v));$('#lock').click()}catch{notify('Backup was not restored. Check the file and passphrase.')}};fetch('./benchmark.json').then(r=>r.json()).then(b=>{if($('#bench'))$('#bench').textContent=Math.round(b.fieldAccuracy*100)+'% field match on '+b.testInvoices+' synthetic clean-text invoices. '+b.limitations}).catch(()=>{})}
 function render(){if(!key)return;document.body.dataset.view=page;
 $('#lock').textContent=db?'Sign out':'Lock';$('#refresh').hidden=!db;
 $('.aside-bottom').textContent=db?account.email:'Private device workspace';
 $('#page-title').textContent=labels[page];document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));({overview,scan,invoices,audit:audits,analytics,assistant,settings}[page]||overview)();}
-showVault();
-connect();
+const slow=setTimeout(()=>{if(document.body.classList.contains('checking'))retry.hidden=false},12000);
+connect().finally(()=>clearTimeout(slow));

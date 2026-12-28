@@ -1,5 +1,6 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080808"><title>Invoice AI · Workspace</title><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs"></script><link rel="stylesheet" href="./studio.css"><script type="module" src="./wave.mjs"></script></head>
-<body class="dark"><aside><button class="brand" data-page="overview"><span class="logo"><i></i><i></i><i></i></span><span>Invoice AI<small>Invoice management</small></span></button><nav aria-label="Main navigation"><button data-page="overview" class="active"><span>▦</span> Overview</button><button data-page="scan"><span>⊕</span> Scan invoice</button><button data-page="invoices"><span>▤</span> Invoices</button><button data-page="audit"><span>◇</span> Audit & alerts</button><button data-page="analytics"><span>▥</span> Analytics</button><button data-page="assistant"><span>✧</span> Assistant</button><button data-page="settings"><span>⚙</span> Workspace</button></nav><div class="aside-bottom"><span class="dot"></span> Private device workspace</div></aside>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080808"><style>html{background:#080808}.checking main,.checking aside{display:none}</style><title>Invoice AI</title><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs"></script><link rel="stylesheet" href="./studio.css"><script type="module" src="./wave.mjs"></script></head>
+<body class="dark checking">
+<div id="startup" role="status"><strong>Invoice AI</strong><span>Opening workspace…</span><button hidden type="button" class="secondary">Try again</button></div><aside><button class="brand" data-page="overview"><span class="logo"><i></i><i></i><i></i></span><span>Invoice AI<small>Invoice management</small></span></button><nav aria-label="Main navigation"><button data-page="overview" class="active"><span>▦</span> Overview</button><button data-page="scan"><span>⊕</span> Scan invoice</button><button data-page="invoices"><span>▤</span> Invoices</button><button data-page="audit"><span>◇</span> Audit & alerts</button><button data-page="analytics"><span>▥</span> Analytics</button><button data-page="assistant"><span>✧</span> Assistant</button><button data-page="settings"><span>⚙</span> Workspace</button></nav><div class="aside-bottom"><span class="dot"></span> Private device workspace</div></aside>
 <main><header><div><p class="eyebrow">WORKSPACE</p><h1 id="page-title">Overview</h1></div><div class="header-actions"><button id="theme" class="secondary" aria-label="Toggle dark mode">◐</button><button id="refresh" class="secondary" hidden>Refresh</button><button id="lock" class="secondary">Lock</button><button data-page="scan" class="primary">＋ New invoice</button></div></header><div id="notice" role="status" aria-live="polite"></div><div id="content"></div></main>
 <dialog id="vault" aria-labelledby="vault-title">
 <div class="gate">
@@ -9,14 +10,14 @@
 <canvas id="wave" aria-hidden="true"></canvas>
 </section>
 <form id="unlock-form" novalidate>
-<h2 id="vault-title">Sign in</h2>
+<h2 tabindex="-1" autofocus id="vault-title">Sign in</h2>
 <p>Choose how to access your workspace.</p>
-<div id="google"></div><div class="split">or use email</div>
+<div id="google"><span>Loading Google sign-in…</span></div><div class="split">or use email</div>
 <label for="account-email">Email address</label>
 <input type="email" placeholder="you@company.com" id="account-email" autocomplete="email" required>
 <input type="text" id="otp-code" aria-label="Verification code" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter your email code" maxlength="12" hidden>
 <button id="email-continue" type="button" class="primary" disabled>Send sign-in code →</button>
-<button id="different" type="button" class="secondary" hidden>Change email or resend</button>
+<button id="different" type="button" class="secondary" hidden>Change email or request a new code</button>
 <details id="local" hidden><summary>Open existing device vault</summary>
 <p>These earlier records stay on this device. Export them before clearing browser data.</p>
 <label for="password">Vault passphrase</label><input id="password" type="password" required minlength="12" autocomplete="current-password"><button class="secondary" type="submit">Unlock local records</button></details>
