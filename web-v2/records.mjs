@@ -20,7 +20,8 @@ export function records(client,user){
   },
   async write(row,remove=false){
    const {id,revision,...details}=row;
-   const query=revision?(remove?table().delete():table().update({details})).eq('owner_id',user).eq('id',id).eq('revision',revision):table().insert({id,details});
+   if(remove&&!revision)throw Error('Refresh before deleting an invoice.');
+   const query=revision?(remove?table().delete():table().update({details})).eq('owner_id',user).eq('id',id).eq('revision',revision):table().insert({id,details:{...details,_expectedOwner:user}});
    const result=unwrap(await query.select('id,revision'));
    if(result.length!==1)throw Error('This invoice changed on another device. Refresh before editing.');
    return result[0].revision;

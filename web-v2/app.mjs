@@ -11,17 +11,55 @@ function notify(s){$('#notice').textContent=s}
 async function derive(p,s){const base=await crypto.subtle.importKey('raw',enc.encode(p),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function encrypt(k,s,data){const iv=crypto.getRandomValues(new Uint8Array(12));const bytes=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(JSON.stringify(data))));let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));return {v:1,salt:b64(s),iv:b64(iv),cipher:btoa(binary)}}
 let client,account,db,writing=false;
+// Send change signals only. Never put invoice details or credentials in browser messages.
+const changes=typeof BroadcastChannel==='function'?new BroadcastChannel('invoice-ai-workspace'):null;
+function clearWorkspace(){
+ db=null;account=null;session++;key=null;salt=null;rows=[];draft=blank();raw='';chat=[];
+ content.replaceChildren();notify('');$('.aside-bottom').textContent='';
+}
+async function checkWorkspace(){
+ const remote=db;
+ if(!remote)return;
+ const current=googleUser?(await googleRequest('session')).user:(await client.auth.getSession()).data?.user;
+ if(remote!==db)return;
+ if(!current||current.id!==account.id){
+  clearWorkspace();
+  stalled('Your session ended or the account changed. Reopen your workspace to continue.');
+  retry.textContent='Reopen workspace';
+  throw Error('Session changed.');
+ }
+}
+function onReturn(){
+ if(!db||document.hidden)return;
+ checkWorkspace().catch(()=>{if(db)notify('Unable to verify your session. Check your connection.')});
+}
+document.addEventListener('visibilitychange',onReturn);
+window.addEventListener('pageshow',e=>{if(e.persisted)onReturn()});
+if(changes)changes.onmessage=({data})=>{
+ if(!db||data?.google!==googleUser)return;
+ if(data.type==='signed-out'){
+  clearWorkspace();
+  stalled('Signed out in another tab. Reopen to sign in.');
+  retry.textContent='Reopen workspace';
+ }else if(data.type==='signed-in')onReturn();
+ else if(data.type==='saved')notify('Invoices changed in another tab. Refresh to see the latest records.');
+};
 async function save(row,remove=false){
  if(!key)throw Error('Workspace locked');
  if(db){
   if(writing)throw Error('Save already in progress');
   writing=true;
   try{
-   const active=googleUser?{data:await googleRequest("session")}:await client.auth.getSession();
-   if(active.data?.user?.id!==account.id)throw Error('Account changed. Reload before saving.');
-   const rev=await db.write(row,remove);
+   const remote=db;
+   content.inert=true;
+   notify(remove?'Deleting invoice…':'Saving invoice…');
+   await checkWorkspace();
+   if(remote!==db)throw Error('Session changed.');
+   const rev=await remote.write(row,remove);
+   if(remote!==db)throw Error('Session changed.');
+   changes?.postMessage({type:'saved',google:googleUser});
    if(!remove)row.revision=rev;
-  }finally{writing=false}
+  }finally{writing=false;content.inert=false}
   return;
  }
  const k=key,s=salt,data=structuredClone(rows);
@@ -91,6 +129,7 @@ async function connect(){
   authError('Checking your Google account…');
   try{
    const result=await googleRequest('login',{credential});
+   changes?.postMessage({type:'signed-in',google:true});
    loading('Opening workspace…');
    await openWorkspace(result.user,true);
   }catch(err){
@@ -134,6 +173,7 @@ submitEmail.onclick=async()=>{
   }else{
    const {error}=await client.auth.signIn.emailOtp({email,otp:code.value.trim()});
    if(error)throw error;
+   changes?.postMessage({type:'signed-in',google:false});
    code.value='';loading('Opening workspace…');
    const {data}=await client.auth.getSession();
    if(!data?.user?.emailVerified)throw Error();
@@ -147,15 +187,25 @@ for(const el of [mail,code])el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefaul
 $('#refresh').onclick=async()=>{
  if(!db||writing)return;
  const remote=db,previous=rows;
- try{const result=await remote.list();if(remote!==db||writing||previous!==rows)return;rows=result;render();notify('Invoices refreshed.')}
+ try{
+  await checkWorkspace();
+  if(remote!==db)return;
+  const result=await remote.list();
+  if(remote!==db||writing||previous!==rows)return;
+  rows=result;render();
+  const latest=draft.id&&rows.find(r=>r.id===draft.id);
+  if(draft.id&&latest?.revision!==draft.revision){
+   notify('This draft is out of date. Your changes are still here. Reopen the invoice from Invoices before editing the latest version.');
+  }else notify('Invoices refreshed.');
+ }
  catch(err){if(remote===db)notify(err.message)}
 };
 vault.addEventListener('cancel',e=>e.preventDefault());
 $('#unlock-form').addEventListener('submit',async e=>{e.preventDefault();const btn=e.submitter;if(!btn||signing||key)return;setSigning(true);btn.disabled=true;try{const p=$('#password').value,existing=localStorage.getItem(store);if(!existing||db||!$('#password').value)return;if(existing){const v=JSON.parse(existing);const s=unb64(v.salt),k=await derive(p,s);const data=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(v.iv)},k,unb64(v.cipher))));if(!Array.isArray(data))throw Error();salt=s;key=k;rows=data}session++;$('#password').value='';vault.close();render()}catch{key=null;$('#vault-error').textContent='Could not unlock or create workspace. Check the passphrase and browser storage.'}finally{btn.disabled=false;setSigning(false)}});
 $('#lock').onclick=async()=>{await saveQueue.catch(()=>{});if(writing)return;
- const remote=db;db=null;account=null;session++;key=null;salt=null;rows=[];draft=blank();raw='';chat=[];content.replaceChildren();notify('');$('.aside-bottom').textContent='';if(!remote){resetEmail();showVault();return}
+ const remote=db;clearWorkspace();if(!remote){resetEmail();showVault();return}
  loading('Signing out…');retry.textContent='Retry sign-out';
- retry.onclick=async()=>{retry.hidden=true;try{const result=googleUser?await googleRequest('logout'):await client.auth.signOut();if(result.error)throw result.error;location.replace(location.origin+'/')}catch{stalled('Sign-out failed. Reconnect and retry before leaving this device.')}};await retry.onclick()};
+ retry.onclick=async()=>{retry.hidden=true;try{const result=googleUser?await googleRequest('logout'):await client.auth.signOut();if(result.error)throw result.error;changes?.postMessage({type:'signed-out',google:googleUser});location.replace(location.origin+'/')}catch{stalled('Sign-out failed. Reconnect and retry before leaving this device.')}};await retry.onclick()};
 function syncTheme(){
  const dark=document.body.classList.contains('dark');
  const label=dark?'Switch to light mode':'Switch to dark mode';
@@ -195,7 +245,7 @@ function bindScan(){
    }
   }catch{panel.textContent='History unavailable. Refresh and try again.'}
  };
- const update=()=>{$('#warnings').innerHTML=audit(draft,rows).map(w=>'<div class="alert">'+esc(w)+'</div>').join('')||'<p class="muted">No issues found by the current checks.</p>'};$('#raw').oninput=e=>raw=e.target.value;$('#invoice-form').oninput=e=>{const d=e.target.dataset;if(d.field){draft[d.field]=e.target.value;if(e.target.value)e.target.classList.remove('missing')}if(d.item!==undefined)draft.items[+d.item][d.key]=e.target.value;update()};$('#add-item').onclick=()=>{draft.items.push({name:'',qty:'',rate:'',amount:'',hsn:''});render()};content.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{draft.items.splice(+b.dataset.remove,1);render()});$('#clear-draft').onclick=()=>{draft=blank();raw='';render()};$('#print').onclick=()=>window.print();$('#invoice-form').onsubmit=async e=>{e.preventDefault();if(writing)return;if(!draft.number.trim()||!draft.supplier.trim()||num(draft.total)===null||num(draft.total)<0){notify('Enter supplier, invoice number and a valid total before saving.');return}const previous=rows;const item={...structuredClone(draft),id:draft.id||crypto.randomUUID()};rows=[...rows.filter(r=>r.id!==item.id),item];try{await save(item);draft=blank();raw='';go('invoices');notify(db?'Invoice saved to your account.':'Invoice saved on this device.')}catch(err){rows=previous;notify('Invoice not saved. '+err.message)}};if($('#delete'))$('#delete').onclick=async()=>{if(writing)return;if(!confirm('Delete this invoice and its saved versions?'))return;const previous=rows;rows=rows.filter(r=>r.id!==draft.id);try{await save(draft,true);draft=blank();raw='';go('invoices');notify('Invoice deleted.')}catch(err){rows=previous;notify('Delete failed. '+err.message)}};$('#calculate').onclick=()=>{try{if($('#base').value===''||$('#rate').value==='')throw Error('Enter taxable value and rate');Object.assign(draft,gst(+$ ('#base').value,+$('#rate').value,$('#mode').value==='inter'));render();notify('GST calculation applied. Review the source invoice before saving.')}catch(e){notify(e.message)}};$('#extract').onclick=async()=>{const current=session;try{model??=await fetch('./model.json').then(r=>{if(!r.ok)throw Error('Model unavailable');return r.json()});if(current!==session||!key)return;if(!raw.trim()){notify('Paste invoice text first.');return}const result=extract(raw,model);
+ const update=()=>{$('#warnings').innerHTML=audit(draft,rows).map(w=>'<div class="alert">'+esc(w)+'</div>').join('')||'<p class="muted">No issues found by the current checks.</p>'};$('#raw').oninput=e=>raw=e.target.value;$('#invoice-form').oninput=e=>{const d=e.target.dataset;if(d.field){draft[d.field]=e.target.value;if(e.target.value)e.target.classList.remove('missing')}if(d.item!==undefined)draft.items[+d.item][d.key]=e.target.value;update()};$('#add-item').onclick=()=>{draft.items.push({name:'',qty:'',rate:'',amount:'',hsn:''});render()};content.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{draft.items.splice(+b.dataset.remove,1);render()});$('#clear-draft').onclick=()=>{draft=blank();raw='';render()};$('#print').onclick=()=>window.print();$('#invoice-form').onsubmit=async e=>{e.preventDefault();if(writing)return;if(!draft.number.trim()||!draft.supplier.trim()||num(draft.total)===null||num(draft.total)<0){notify('Enter supplier, invoice number and a valid total before saving.');return}const attempt=session,previous=rows;const item={...structuredClone(draft),id:draft.id||crypto.randomUUID()};rows=[...rows.filter(r=>r.id!==item.id),item];try{await save(item);draft=blank();raw='';go('invoices');notify(db?'Invoice saved to your account.':'Invoice saved on this device.')}catch(err){if(attempt!==session)return;rows=previous;notify('Invoice not saved. '+err.message)}};if($('#delete'))$('#delete').onclick=async()=>{if(writing)return;if(!confirm('Delete this invoice and its saved versions?'))return;const attempt=session,previous=rows;rows=rows.filter(r=>r.id!==draft.id);try{await save(draft,true);draft=blank();raw='';go('invoices');notify('Invoice deleted.')}catch(err){if(attempt!==session)return;rows=previous;notify('Delete failed. '+err.message)}};$('#calculate').onclick=()=>{try{if($('#base').value===''||$('#rate').value==='')throw Error('Enter taxable value and rate');Object.assign(draft,gst(+$ ('#base').value,+$('#rate').value,$('#mode').value==='inter'));render();notify('GST calculation applied. Review the source invoice before saving.')}catch(e){notify(e.message)}};$('#extract').onclick=async()=>{const current=session;try{model??=await fetch('./model.json').then(r=>{if(!r.ok)throw Error('Model unavailable');return r.json()});if(current!==session||!key)return;if(!raw.trim()){notify('Paste invoice text first.');return}const result=extract(raw,model);
  if((draft.items.length||Object.keys(fields).some(k=>draft[k]))&&!confirm('Replace the fields in this draft with the new extraction?'))return;
  draft={...result,status:draft.status,id:draft.id,revision:draft.revision};render();notify('Extracted '+Object.keys(fields).filter(k=>draft[k]).length+' of '+Object.keys(fields).length+' fields. Check totals and highlighted fields before saving.')}catch(e){notify('Extraction unavailable: '+e.message)}};for(const id of ['file','camera'])$('#'+id).onchange=e=>{const f=e.target.files[0];if(f)recognize(f)};const drop=$('#drop');drop.ondragover=e=>e.preventDefault();drop.ondrop=e=>{e.preventDefault();if(e.dataTransfer.files[0])recognize(e.dataTransfer.files[0])}}
 let ocrLib;

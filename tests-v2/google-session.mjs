@@ -39,6 +39,9 @@ assert.equal((await request('session')).body.user.id,'google:synthetic');
 assert.equal((await request('login',{credential:a})).body.code,'challenge_expired');
 assert.equal((await request('login',{credential:b})).statusCode,200);
 assert.equal((await request('login',{credential:'invalid'})).body.code,'token_rejected');
+for(const action of ['list','insert','update','history','delete']){
+ assert.equal((await request(action,{account:'google:different'})).statusCode,403);
+}
 const pending=await start();
 await request('logout');
 assert.equal((await request('session')).body.user,null);

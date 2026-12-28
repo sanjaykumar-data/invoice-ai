@@ -31,6 +31,11 @@ with sync_playwright() as pw:
     if action=='insert':
      state['rows'].append(dict(body,revision=1,updated_at='2026-01-01'))
      return r.fulfill(json={'revision':1})
+    if action=='update':
+     existing=state['rows'][0]
+     if body['revision']!=existing['revision']:return r.fulfill(status=409,json={'error':True})
+     existing.update(details=body['details'],revision=existing['revision']+1)
+     return r.fulfill(json={'revision':existing['revision']})
     if action=='delete':
      state['rows'].clear()
      return r.fulfill(json={'revision':1})
@@ -38,7 +43,8 @@ with sync_playwright() as pw:
    if name in ('cloud.mjs','client'):return r.fulfill(body=cloud if name=='cloud.mjs' else google,content_type='text/javascript')
    if (root/name).is_file():return r.fulfill(path=root/name)
    r.abort()
-  p=browser.new_page(viewport=dict(width=width,height=720))
+  ctx=browser.new_context(viewport=dict(width=width,height=720))
+  p=ctx.new_page()
   p.on('pageerror',lambda e:errors.append(str(e)))
   p.on('dialog',lambda d:d.accept())
   p.set_default_timeout(3500)
@@ -87,12 +93,34 @@ with sync_playwright() as pw:
   p.fill('#search','Fictional')
   with p.expect_download():p.click('#export')
   p.click('[data-edit]')
+  other=p.context.new_page()
+  other.set_default_timeout(4500)
+  other.route('**/*',handle)
+  other.goto('http://localhost/')
+  other.click('[data-edit]')
+  other.fill('#f-total','1250')
+  other.click('#invoice-form [type=submit]')
+  other.wait_for_selector('#search')
+  p.get_by_text('Invoices changed in another tab.',exact=False).wait_for()
+  p.fill('#f-total','1300')
+  p.click('#invoice-form [type=submit]')
+  p.get_by_text('Invoice changed.',exact=False).wait_for()
+  assert state['rows'][0]['details']['total']=='1250'
+  p.click('#refresh')
+  p.get_by_text('This draft is out of date.',exact=False).wait_for()
+  assert p.input_value('#f-total')=='1300'
+  p.click('nav [data-page=invoices]')
+  p.click('[data-edit]')
+  assert p.input_value('#f-total')=='1250'
   p.click('#delete')
   p.wait_for_selector('#search')
   assert not state['rows']
   p.click('#lock')
   p.wait_for_selector('#mock')
+  other.get_by_text('Signed out in another tab.',exact=False).wait_for()
+  assert other.locator('#content').inner_text()==''
+  other.close()
   assert not errors,errors
   print(width,'passed',flush=True)
-  p.close()
+  ctx.close()
  browser.close()
